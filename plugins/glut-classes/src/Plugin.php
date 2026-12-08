@@ -44,7 +44,7 @@ final class Plugin
         $shortcodes = new Shortcodes($this->timetable(), $this->booking());
         $shortcodes->register();
         (new Block($shortcodes))->register();
-        (new WooCommerce($this->ledger(), $this->memberships()))->register();
+        (new WooCommerce($this->ledger(), $this->memberships(), $this->booking(), $this->sessions()))->register();
         if (is_admin()) {
             (new Admin(new Slots(), $this->sessions(), $this->bookings(), $this->ledger(), $this->memberships(), $this->booking(), $this->scheduler(), $this->presenter()))->register();
         }

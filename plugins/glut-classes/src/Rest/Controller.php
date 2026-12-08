@@ -99,7 +99,7 @@ final class Controller
             'status' => $booking->status,
             'booking_id' => (int) $booking->id,
             'message' => $booking->status === 'waitlist'
-                ? __('This session is full. You are on the waitlist and we email you if a place opens.', 'glut-classes')
+                ? __('This session is full, so you are on the waitlist. If a place opens we book you in, take the credits and email you.', 'glut-classes')
                 : __('Booked. A confirmation is on its way to your inbox.', 'glut-classes'),
         ]);
     }

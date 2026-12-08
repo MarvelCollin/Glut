@@ -8,7 +8,7 @@ defined('ABSPATH') || exit;
 
 final class Schema
 {
-    public const DB_VERSION = '1.1.0';
+    public const DB_VERSION = '1.2.0';
     public const OPTION = 'glut_classes_db_version';
     public const CAPABILITY = 'glut_manage';
 
@@ -90,6 +90,7 @@ final class Schema
   created_at datetime NOT NULL,
   updated_at datetime NOT NULL,
   reminded_at datetime DEFAULT NULL,
+  skipped_at datetime DEFAULT NULL,
   PRIMARY KEY  (id),
   UNIQUE KEY session_user (session_id, user_id),
   KEY user_status (user_id, status),

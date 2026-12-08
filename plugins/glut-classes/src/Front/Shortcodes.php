@@ -57,6 +57,8 @@ final class Shortcodes
                 'confirmLate' => __('The free cancellation window has closed, so the credit will not come back. Cancel anyway?', 'glut-classes'),
                 'error' => __('Something went wrong. Please try again.', 'glut-classes'),
                 'buy' => __('Buy a class pack', 'glut-classes'),
+                'pay' => __('Book, %s', 'glut-classes'),
+                'payWait' => __('Join waitlist, %s', 'glut-classes'),
                 'none' => __('Nothing on the timetable this day.', 'glut-classes'),
             ],
         ]);
@@ -88,7 +90,10 @@ final class Shortcodes
                         <?php echo esc_html($this->accountLine($account)); ?>
                         <a href="<?php echo esc_url(Mailer::memberUrl()); ?>"><?php esc_html_e('Your bookings', 'glut-classes'); ?></a>
                     <?php else : ?>
-                        <a href="<?php echo esc_url(add_query_arg('redirect_to', rawurlencode($this->currentUrl()), Mailer::memberUrl())); ?>"><?php esc_html_e('Log in to book', 'glut-classes'); ?></a>
+                        <?php esc_html_e('First time? Press Book, pay for the session at checkout and you are in.', 'glut-classes'); ?>
+                        <a href="<?php echo esc_url(home_url('/visit/')); ?>"><?php esc_html_e('What to bring', 'glut-classes'); ?></a>
+                        <?php esc_html_e('Have credits?', 'glut-classes'); ?>
+                        <a href="<?php echo esc_url(add_query_arg('redirect_to', rawurlencode($this->currentUrl()), Mailer::memberUrl())); ?>"><?php esc_html_e('Log in', 'glut-classes'); ?></a>
                     <?php endif; ?>
                 </p>
                 <nav class="glut-tt__weeks" aria-label="<?php esc_attr_e('Other weeks', 'glut-classes'); ?>">
@@ -166,13 +171,6 @@ final class Shortcodes
         if ($s['past']) {
             return '<span class="glut-tt__note">' . esc_html__('Started', 'glut-classes') . '</span>';
         }
-        if (!is_user_logged_in()) {
-            return sprintf(
-                '<a class="glut-btn glut-btn--ghost" href="%s">%s</a>',
-                esc_url(add_query_arg('redirect_to', rawurlencode($this->currentUrl()), Mailer::memberUrl())),
-                esc_html__('Log in to book', 'glut-classes')
-            );
-        }
         if ($s['mine']) {
             $label = $s['mine']['status'] === Policy::WAITLIST
                 ? sprintf(__('Waitlist #%d', 'glut-classes'), (int) $s['mine']['position'])
@@ -183,6 +181,21 @@ final class Shortcodes
             }
             $late = $s['mine']['status'] === Policy::BOOKED && !$s['refundable_now'] ? ' is-late' : '';
             return '<span class="glut-tt__note">' . esc_html($label) . '</span>' . $this->form('glut_cancel', 'booking', $s['mine']['booking_id'], $button, 'glut-btn--ghost' . $late);
+        }
+        if (!empty($s['offer'])) {
+            return sprintf(
+                '<a class="glut-btn%s" href="%s" rel="nofollow">%s</a>',
+                $s['left'] > 0 ? '' : ' glut-btn--ghost',
+                esc_url($s['offer']['url']),
+                esc_html(sprintf($s['left'] > 0 ? __('Book, %s', 'glut-classes') : __('Join waitlist, %s', 'glut-classes'), $s['offer']['price']))
+            );
+        }
+        if (!is_user_logged_in()) {
+            return sprintf(
+                '<a class="glut-btn glut-btn--ghost" href="%s">%s</a>',
+                esc_url(add_query_arg('redirect_to', rawurlencode($this->currentUrl()), Mailer::memberUrl())),
+                esc_html__('Log in to book', 'glut-classes')
+            );
         }
         return $this->form('glut_book', 'session', $s['id'], $s['left'] > 0 ? __('Book', 'glut-classes') : __('Join waitlist', 'glut-classes'), $s['left'] > 0 ? '' : 'glut-btn--ghost');
     }
@@ -280,7 +293,7 @@ final class Shortcodes
                         <thead><tr><th scope="col"><?php esc_html_e('Date', 'glut-classes'); ?></th><th scope="col"><?php esc_html_e('What', 'glut-classes'); ?></th><th scope="col"><?php esc_html_e('Credits', 'glut-classes'); ?></th></tr></thead>
                         <tbody>
                         <?php foreach ($account['history'] as $entry) : ?>
-                            <tr><td><?php echo esc_html($entry['when']); ?></td><td><?php echo esc_html($entry['note'] ?: $entry['reason']); ?></td><td><?php echo esc_html(($entry['delta'] > 0 ? '+' : '') . $entry['delta']); ?></td></tr>
+                            <tr><td><?php echo esc_html($entry['when']); ?></td><td><?php echo esc_html($entry['note'] ? $entry['reason'] . ': ' . $entry['note'] : $entry['reason']); ?></td><td><?php echo esc_html(($entry['delta'] > 0 ? '+' : '') . $entry['delta']); ?></td></tr>
                         <?php endforeach; ?>
                         </tbody>
                     </table>
@@ -409,7 +422,7 @@ final class Shortcodes
         $code = isset($_GET['glut_msg']) ? sanitize_key(wp_unslash($_GET['glut_msg'])) : '';
         $messages = [
             'booked' => __('Booked. A confirmation is on its way to your inbox.', 'glut-classes'),
-            'waitlisted' => __('This session is full. You are on the waitlist and we email you if a place opens.', 'glut-classes'),
+            'waitlisted' => __('This session is full, so you are on the waitlist. If a place opens we book you in, take the credits and email you.', 'glut-classes'),
             'refunded' => __('Cancelled. Your credit is back in your account.', 'glut-classes'),
             'cancelled' => __('Cancelled.', 'glut-classes'),
             'no_credits' => __('You need a class pack or a membership to book this session.', 'glut-classes'),

@@ -298,4 +298,105 @@ final class BookingRulesTest extends TestCase
         $this->assertEqualsWithDelta(time() + 60 * DAY_IN_SECONDS, $until, 120);
         $this->assertTrue(Plugin::instance()->memberships()->isActive($member));
     }
+
+    public function test_a_waitlisted_member_skipped_for_lack_of_credits_is_emailed_once(): void
+    {
+        $session = $this->session(1);
+        $first = $this->member(1);
+        $broke = $this->member(1);
+        $held = Plugin::instance()->booking()->book($first, $session);
+        Plugin::instance()->booking()->book($broke, $session);
+        Plugin::instance()->ledger()->add($broke, -1, 'adjustment', null, 'test spend');
+        $GLOBALS['glut_test_mail'] = [];
+        Plugin::instance()->booking()->cancel((int) $held->id, $first);
+        $again = Plugin::instance()->booking()->book($this->member(1), $session);
+        Plugin::instance()->booking()->cancel((int) $again->id, (int) $again->user_id);
+        $email = get_userdata($broke)->user_email;
+        $told = array_filter($GLOBALS['glut_test_mail'], fn($m) => $m['to'] === $email && str_starts_with($m['subject'], 'A place opened, but you had no credits'));
+        $this->assertCount(1, $told);
+    }
+
+    public function test_the_ledger_names_the_session_a_credit_was_spent_on(): void
+    {
+        $member = $this->member(1);
+        Plugin::instance()->booking()->book($member, $this->session(4));
+        $entry = Plugin::instance()->ledger()->history($member)[0];
+        $this->assertSame('booking', $entry->reason);
+        $this->assertStringStartsWith(get_the_title($this->classId) . ',', $entry->note);
+    }
+
+    public function test_a_guest_is_offered_to_pay_for_the_session_in_one_step(): void
+    {
+        $session = $this->session(4, 48, 2);
+        $day = wp_date('Y-m-d', time() + 48 * HOUR_IN_SECONDS);
+        $rows = Plugin::instance()->timetable()->days($day, 1, 0);
+        $match = array_values(array_filter($rows[0]['sessions'], fn($s) => $s['id'] === $session));
+        $this->assertFalse($match[0]['covered']);
+        $this->assertStringContainsString('glut_session=' . $session, $match[0]['offer']['url']);
+        $this->assertStringContainsString('quantity=2', $match[0]['offer']['url']);
+        $single = get_page_by_path('single-session', OBJECT, 'product');
+        $this->assertStringContainsString('add-to-cart=' . $single->ID . '&', $match[0]['offer']['url']);
+        $this->assertSame(html_entity_decode(wp_strip_all_tags(wc_price(2 * (float) wc_get_product($single->ID)->get_price())), ENT_QUOTES, 'UTF-8'), $match[0]['offer']['price']);
+    }
+
+    public function test_a_member_with_enough_credits_gets_no_pay_offer(): void
+    {
+        $member = $this->member(3);
+        $session = $this->session(4);
+        $day = wp_date('Y-m-d', time() + 48 * HOUR_IN_SECONDS);
+        $rows = Plugin::instance()->timetable()->days($day, 1, $member);
+        $match = array_values(array_filter($rows[0]['sessions'], fn($s) => $s['id'] === $session));
+        $this->assertTrue($match[0]['covered']);
+        $this->assertNull($match[0]['offer']);
+    }
+
+    private function sessionOrder(int $userId, int $sessionId, int $quantity = 1): \WC_Order
+    {
+        $product = get_page_by_path('single-session', OBJECT, 'product');
+        $this->assertNotNull($product, 'Run the setup scripts first: the single-session pass is missing');
+        $order = wc_create_order(['customer_id' => $userId]);
+        $itemId = $order->add_product(wc_get_product($product->ID), $quantity);
+        wc_add_order_item_meta($itemId, \Glut\Classes\Commerce\SessionCheckout::ITEM_META, $sessionId);
+        $order->set_payment_method('cod');
+        $order->calculate_totals();
+        $order->save();
+        $this->orders[] = $order->get_id();
+        return wc_get_order($order->get_id());
+    }
+
+    public function test_paying_for_a_session_at_checkout_books_it_when_the_order_is_paid(): void
+    {
+        $member = $this->member();
+        $session = $this->session(4);
+        $order = $this->sessionOrder($member, $session);
+        $GLOBALS['glut_test_mail'] = [];
+        $order->update_status('processing');
+        $booking = Plugin::instance()->bookings()->lockFor($session, $member);
+        $this->assertSame(Policy::BOOKED, $booking->status);
+        $this->assertSame(0, $this->balance($member));
+        $this->assertContains(true, array_map(static fn($s) => str_starts_with($s, 'Booked:'), $this->subjects()));
+        $this->assertSame(Policy::BOOKED, wc_get_order($order->get_id())->get_meta('_glut_booked')[0]['status']);
+    }
+
+    public function test_paying_for_a_session_that_filled_up_waitlists_and_keeps_the_credits(): void
+    {
+        $session = $this->session(1);
+        Plugin::instance()->booking()->book($this->member(1), $session);
+        $member = $this->member();
+        $order = $this->sessionOrder($member, $session);
+        $order->update_status('processing');
+        $this->assertSame(Policy::WAITLIST, Plugin::instance()->bookings()->lockFor($session, $member)->status);
+        $this->assertSame(1, $this->balance($member));
+    }
+
+    public function test_a_paid_session_order_books_only_once_when_completed_after_processing(): void
+    {
+        $member = $this->member();
+        $session = $this->session(4);
+        $order = $this->sessionOrder($member, $session);
+        $order->update_status('processing');
+        $order->update_status('completed');
+        $this->assertSame(0, $this->balance($member));
+        $this->assertSame(1, Plugin::instance()->sessions()->taken($session));
+    }
 }

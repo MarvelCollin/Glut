@@ -3,6 +3,10 @@
 namespace Glut\Classes\Commerce;
 
 use Glut\Classes\Data\Ledger;
+use Glut\Classes\Data\Sessions;
+use Glut\Classes\Domain\BookingError;
+use Glut\Classes\Domain\Policy;
+use Glut\Classes\Service\BookingService;
 use Glut\Classes\Service\Memberships;
 use WC_Order;
 
@@ -11,9 +15,14 @@ defined('ABSPATH') || exit;
 final class WooCommerce
 {
     public const GRANTED = '_glut_granted';
+    public const BOOKED = '_glut_booked';
 
-    public function __construct(private Ledger $ledger, private Memberships $memberships)
-    {
+    public function __construct(
+        private Ledger $ledger,
+        private Memberships $memberships,
+        private BookingService $booking,
+        private Sessions $sessions
+    ) {
     }
 
     public function register(): void
@@ -32,6 +41,103 @@ final class WooCommerce
         add_filter('woocommerce_add_to_cart_validation', [$this, 'oneMembershipAtATime'], 10, 3);
         add_action('woocommerce_thankyou', [$this, 'thankYou'], 5);
         add_filter('woocommerce_checkout_fields', [$this, 'leanCheckout']);
+        add_filter('woocommerce_enable_order_notes_field', [$this, 'orderNotes']);
+        add_filter('woocommerce_add_to_cart_validation', [$this, 'oneLinePerSession'], 10, 3);
+        add_filter('woocommerce_add_cart_item_data', [$this, 'cartSession'], 10, 2);
+        add_filter('woocommerce_get_item_data', [$this, 'showCartSession'], 10, 2);
+        add_action('woocommerce_checkout_create_order_line_item', [$this, 'orderSession'], 10, 3);
+    }
+
+    public function requestedSession(int $productId): int
+    {
+        if ($productId !== SessionCheckout::singleProductId() || !isset($_REQUEST[SessionCheckout::FIELD])) {
+            return 0;
+        }
+        $sessionId = absint(wp_unslash($_REQUEST[SessionCheckout::FIELD]));
+        $session = $sessionId ? $this->sessions->find($sessionId) : null;
+        if (!$session || $session->status !== 'scheduled' || $session->starts_at <= current_time('mysql', true)) {
+            return 0;
+        }
+        return $sessionId;
+    }
+
+    public function oneLinePerSession(bool $valid, int $productId, int $quantity): bool
+    {
+        $sessionId = $valid ? $this->requestedSession($productId) : 0;
+        if (!$sessionId) {
+            return $valid;
+        }
+        foreach (WC()->cart->get_cart() as $key => $line) {
+            if ((int) ($line[SessionCheckout::FIELD] ?? 0) === $sessionId) {
+                WC()->cart->remove_cart_item($key);
+            }
+        }
+        return $valid;
+    }
+
+    public function cartSession(array $data, int $productId): array
+    {
+        $sessionId = $this->requestedSession($productId);
+        if ($sessionId) {
+            $data[SessionCheckout::FIELD] = $sessionId;
+        }
+        return $data;
+    }
+
+    public function showCartSession(array $rows, array $line): array
+    {
+        $sessionId = (int) ($line[SessionCheckout::FIELD] ?? 0);
+        $label = $sessionId ? $this->sessionLabel($sessionId) : '';
+        if ($label) {
+            $rows[] = ['key' => __('Books you into', 'glut-classes'), 'value' => $label];
+        }
+        return $rows;
+    }
+
+    public function orderSession(\WC_Order_Item_Product $item, string $key, array $line): void
+    {
+        $sessionId = (int) ($line[SessionCheckout::FIELD] ?? 0);
+        if ($sessionId) {
+            $item->add_meta_data(SessionCheckout::ITEM_META, $sessionId, true);
+            $item->add_meta_data(__('Books you into', 'glut-classes'), $this->sessionLabel($sessionId), true);
+        }
+    }
+
+    private function sessionLabel(int $sessionId): string
+    {
+        $session = $this->sessions->find($sessionId);
+        if (!$session) {
+            return '';
+        }
+        return sprintf(
+            '%s, %s',
+            html_entity_decode(get_the_title((int) $session->class_id), ENT_QUOTES, 'UTF-8'),
+            wp_date('l j F, ' . (get_option('time_format') ?: 'H:i'), strtotime($session->starts_at . ' UTC'))
+        );
+    }
+
+    private function bookOrderSessions(WC_Order $order, int $userId): array
+    {
+        $results = [];
+        foreach ($order->get_items() as $item) {
+            $sessionId = (int) $item->get_meta(SessionCheckout::ITEM_META);
+            if (!$sessionId) {
+                continue;
+            }
+            $label = $this->sessionLabel($sessionId);
+            try {
+                $booking = $this->booking->book($userId, $sessionId);
+                $results[] = ['session' => $sessionId, 'label' => $label, 'status' => $booking->status];
+                $order->add_order_note(sprintf(
+                    $booking->status === Policy::WAITLIST ? __('Glut: %s was full, so the customer is on the waitlist with the credits kept.', 'glut-classes') : __('Glut: booked into %s.', 'glut-classes'),
+                    $label
+                ));
+            } catch (BookingError $error) {
+                $results[] = ['session' => $sessionId, 'label' => $label, 'status' => $error->reason];
+                $order->add_order_note(sprintf(__('Glut: could not book %1$s (%2$s). The credits stay in the account.', 'glut-classes'), $label, $error->getMessage()));
+            }
+        }
+        return $results;
     }
 
     public function declareCompatibility(): void
@@ -109,6 +215,11 @@ final class WooCommerce
         if ($notes) {
             $order->add_order_note(sprintf(__('Glut: added %s.', 'glut-classes'), implode(', ', $notes)));
         }
+        $booked = $this->bookOrderSessions($order, $userId);
+        if ($booked) {
+            $order->update_meta_data(self::BOOKED, $booked);
+            $order->save();
+        }
     }
 
     public function revoke(int $orderId): void
@@ -163,6 +274,14 @@ final class WooCommerce
         return $fields;
     }
 
+    public function orderNotes(bool $enabled): bool
+    {
+        if (!function_exists('WC') || !WC()->cart || WC()->cart->needs_shipping()) {
+            return $enabled;
+        }
+        return $this->requireAccount(false) ? false : $enabled;
+    }
+
     public function oneMembershipAtATime(bool $valid, int $productId, int $quantity): bool
     {
         $product = wc_get_product($productId);
@@ -193,9 +312,36 @@ final class WooCommerce
         if (!$hasGlut) {
             return;
         }
-        $message = $order->get_meta(self::GRANTED) === 'yes'
-            ? __('Your credits are in your account. Pick a session on the timetable.', 'glut-classes')
-            : __('Your credits are added as soon as the payment is confirmed.', 'glut-classes');
+        $booked = $order->get_meta(self::BOOKED);
+        if (is_array($booked) && $booked) {
+            foreach ($booked as $row) {
+                if ($row['status'] === Policy::BOOKED) {
+                    $message = sprintf(__('You are booked into %s. The confirmation with what to bring is on its way to your inbox.', 'glut-classes'), $row['label']);
+                } elseif ($row['status'] === Policy::WAITLIST) {
+                    $message = sprintf(__('%s filled up while you paid, so you are on the waitlist. Your credits are kept: if a place opens we book you in and email you.', 'glut-classes'), $row['label']);
+                } else {
+                    $message = sprintf(__('We could not book %s, so your credits are in your account for another session.', 'glut-classes'), $row['label']);
+                }
+                printf(
+                    '<p class="glut-notice">%s <a href="%s">%s</a></p>',
+                    esc_html($message),
+                    esc_url(\Glut\Classes\Service\Mailer::memberUrl()),
+                    esc_html__('Your bookings', 'glut-classes')
+                );
+            }
+            return;
+        }
+        $wantsSession = false;
+        foreach ($order->get_items() as $item) {
+            $wantsSession = $wantsSession || (int) $item->get_meta(SessionCheckout::ITEM_META) > 0;
+        }
+        if ($order->get_meta(self::GRANTED) === 'yes') {
+            $message = __('Your credits are in your account. Pick a session on the timetable.', 'glut-classes');
+        } elseif ($wantsSession) {
+            $message = __('We book your session as soon as the payment is confirmed and email you.', 'glut-classes');
+        } else {
+            $message = __('Your credits are added as soon as the payment is confirmed.', 'glut-classes');
+        }
         printf(
             '<p class="glut-notice">%s <a href="%s">%s</a></p>',
             esc_html($message),

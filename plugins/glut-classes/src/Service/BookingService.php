@@ -62,7 +62,7 @@ final class BookingService
                 $credits = $source === 'credits' ? $cost : 0;
                 $id = $this->bookings->save($sessionId, $userId, Policy::BOOKED, $credits, $source, $existing);
                 if ($credits > 0) {
-                    $this->ledger->add($userId, -$credits, 'booking', $id);
+                    $this->ledger->add($userId, -$credits, 'booking', $id, $this->label($session));
                 }
                 $this->queue('booked', $id);
                 return $this->bookings->find($id);
@@ -105,7 +105,7 @@ final class BookingService
             $credits = $refund ? (int) $booking->credits_used : 0;
             $this->bookings->update($bookingId, ['status' => $refund || $inTime ? Policy::CANCELLED : Policy::LATE_CANCEL]);
             if ($credits > 0) {
-                $this->ledger->add((int) $booking->user_id, $credits, 'refund', $bookingId);
+                $this->ledger->add((int) $booking->user_id, $credits, 'refund', $bookingId, $this->label($session));
             }
             $this->queue('cancelled', $bookingId, ['refunded' => $credits, 'waitlist' => false, 'late' => !$refund]);
             $promoted = $this->promoteNext($session);
@@ -142,7 +142,7 @@ final class BookingService
                 }
                 $this->bookings->update((int) $booking->id, ['status' => Policy::CANCELLED]);
                 if ((int) $booking->credits_used > 0 && $booking->status !== Policy::WAITLIST) {
-                    $this->ledger->add((int) $booking->user_id, (int) $booking->credits_used, 'refund', (int) $booking->id, 'Session cancelled by the house');
+                    $this->ledger->add((int) $booking->user_id, (int) $booking->credits_used, 'refund', (int) $booking->id, sprintf(__('%s, cancelled by the house', 'glut-classes'), $this->label($session)));
                 }
                 $this->queue('session_cancelled', (int) $booking->id);
                 $count++;
@@ -170,6 +170,10 @@ final class BookingService
                 $cost
             );
             if ($source === null) {
+                if (empty($candidate->skipped_at)) {
+                    $this->bookings->update((int) $candidate->id, ['skipped_at' => current_time('mysql', true)]);
+                    $this->queue('skipped', (int) $candidate->id, ['cost' => $cost]);
+                }
                 continue;
             }
             $credits = $source === 'credits' ? $cost : 0;
@@ -179,12 +183,21 @@ final class BookingService
                 'source' => $source,
             ]);
             if ($credits > 0) {
-                $this->ledger->add($userId, -$credits, 'promotion', (int) $candidate->id);
+                $this->ledger->add($userId, -$credits, 'promotion', (int) $candidate->id, $this->label($session));
             }
             $this->queue('promoted', (int) $candidate->id);
             return (int) $candidate->id;
         }
         return null;
+    }
+
+    private function label(object $session): string
+    {
+        return sprintf(
+            '%s, %s',
+            html_entity_decode(get_the_title((int) $session->class_id), ENT_QUOTES, 'UTF-8'),
+            wp_date('D j M, ' . (get_option('time_format') ?: 'H:i'), strtotime($session->starts_at . ' UTC'))
+        );
     }
 
     private function transaction(callable $work)

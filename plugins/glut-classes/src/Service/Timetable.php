@@ -5,6 +5,7 @@ namespace Glut\Classes\Service;
 use DateInterval;
 use DateTimeImmutable;
 use DateTimeZone;
+use Glut\Classes\Commerce\SessionCheckout;
 use Glut\Classes\Data\Bookings;
 use Glut\Classes\Data\Ledger;
 use Glut\Classes\Data\Sessions;
@@ -48,6 +49,8 @@ final class Timetable
             ];
         }
         $nowUtc = current_time('mysql', true);
+        $member = $userId && $this->memberships->isActive($userId);
+        $balance = $userId ? $this->ledger->balance($userId) : 0;
         foreach ($rows as $row) {
             if ($classId && (int) $row->class_id !== $classId) {
                 continue;
@@ -59,6 +62,8 @@ final class Timetable
             $position = $booking && $booking->status === Policy::WAITLIST ? $this->bookings->waitlistPosition($booking) : null;
             $item = $this->presenter->session($row, $booking, $position);
             $item['past'] = $row->starts_at <= $nowUtc;
+            $item['covered'] = $member || $balance >= $item['credits'];
+            $item['offer'] = $item['covered'] || $item['past'] ? null : SessionCheckout::offer($item['id'], $item['credits'] - max(0, $balance));
             if (isset($grouped[$item['day']])) {
                 $grouped[$item['day']]['sessions'][] = $item;
             }

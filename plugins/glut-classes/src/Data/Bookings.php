@@ -51,13 +51,14 @@ final class Bookings
             'queued_at' => $now,
             'updated_at' => $now,
             'reminded_at' => null,
+            'skipped_at' => null,
         ];
         if ($existing) {
-            $wpdb->update($this->table, $row, ['id' => (int) $existing->id], ['%s', '%d', '%s', '%s', '%s', null], ['%d']);
+            $wpdb->update($this->table, $row, ['id' => (int) $existing->id], ['%s', '%d', '%s', '%s', '%s', null, null], ['%d']);
             return (int) $existing->id;
         }
         $row += ['session_id' => $sessionId, 'user_id' => $userId, 'created_at' => $now];
-        unset($row['reminded_at']);
+        unset($row['reminded_at'], $row['skipped_at']);
         $wpdb->insert($this->table, $row, ['%s', '%d', '%s', '%s', '%s', '%d', '%d', '%s']);
         return (int) $wpdb->insert_id;
     }
