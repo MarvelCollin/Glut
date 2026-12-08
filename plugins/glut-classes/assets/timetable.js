@@ -79,8 +79,48 @@
     document.querySelectorAll('[data-glut-credits]').forEach((el) => { el.textContent = data.credits; });
   };
 
+  const announce = (root, text) => {
+    let region = root.querySelector('[data-glut-announce]');
+    if (!region) {
+      region = document.createElement('span');
+      region.className = 'screen-reader-text';
+      region.setAttribute('aria-live', 'polite');
+      region.dataset.glutAnnounce = '';
+      root.appendChild(region);
+    }
+    region.textContent = '';
+    requestAnimationFrame(() => { region.textContent = text; });
+  };
+
+  const disarm = (button) => {
+    if (!button.dataset.armed) return;
+    clearTimeout(button._disarm);
+    button.textContent = button.dataset.label;
+    button.classList.remove('is-armed');
+    delete button.dataset.armed;
+    if (button._keep) { button._keep.remove(); button._keep = null; }
+  };
+
+  const arm = (root, button, late) => {
+    const leaving = /waitlist/i.test(button.dataset.label || button.textContent) || button.closest('.is-waitlist') !== null;
+    button.dataset.label = button.textContent;
+    button.dataset.armed = '1';
+    button.textContent = leaving ? t.yesLeave : (late ? t.yesLate : t.yesCancel);
+    button.classList.add('is-armed');
+    const keep = document.createElement('button');
+    keep.type = 'button';
+    keep.className = 'glut-btn glut-btn--ghost glut-btn--keep';
+    keep.textContent = t.keep;
+    keep.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); disarm(button); button.focus(); });
+    button.insertAdjacentElement('afterend', keep);
+    button._keep = keep;
+    announce(root, leaving ? t.confirmLeave : (late ? t.confirmLate : t.confirmCancel));
+    button._disarm = setTimeout(() => disarm(button), 8000);
+  };
+
   const run = async (root, button, kind, id, late) => {
-    if (kind === 'cancel' && !window.confirm(late ? t.confirmLate : t.confirmCancel)) return;
+    if (kind === 'cancel' && !button.dataset.armed) { arm(root, button, late); return; }
+    disarm(button);
     button.disabled = true;
     button.setAttribute('aria-busy', 'true');
     try {

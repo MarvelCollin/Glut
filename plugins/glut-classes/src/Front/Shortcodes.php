@@ -27,6 +27,25 @@ final class Shortcodes
         add_action('admin_post_glut_cancel', [$this, 'handleCancel']);
         add_action('admin_post_nopriv_glut_book', [$this, 'handleGuest']);
         add_action('admin_post_nopriv_glut_cancel', [$this, 'handleGuest']);
+        add_filter('authenticate', [$this, 'loginFromMemberPage'], 99, 3);
+    }
+
+    public function loginFromMemberPage($user, $username, $password)
+    {
+        if (empty($_POST['glut_member_login']) || !is_wp_error($user)) {
+            return $user;
+        }
+        $reason = in_array($user->get_error_code(), ['empty_username', 'empty_password'], true) ? 'empty' : 'failed';
+        if ($reason === 'failed') {
+            do_action('wp_login_failed', is_string($username) ? $username : '', $user);
+        }
+        $redirect = isset($_POST['redirect_to']) ? wp_validate_redirect(esc_url_raw(wp_unslash($_POST['redirect_to'])), '') : '';
+        wp_safe_redirect(add_query_arg(array_filter([
+            'login' => $reason,
+            'user' => is_string($username) ? rawurlencode(sanitize_user($username)) : '',
+            'redirect_to' => $redirect && $redirect !== Mailer::memberUrl() ? rawurlencode($redirect) : '',
+        ]), Mailer::memberUrl()));
+        exit;
     }
 
     public function assets(): void
@@ -53,8 +72,13 @@ final class Shortcodes
                 'credits' => __('%d credits left.', 'glut-classes'),
                 'credit' => __('1 credit left.', 'glut-classes'),
                 'member' => __('Membership active until %s.', 'glut-classes'),
-                'confirmCancel' => __('Cancel this booking?', 'glut-classes'),
-                'confirmLate' => __('The free cancellation window has closed, so the credit will not come back. Cancel anyway?', 'glut-classes'),
+                'confirmCancel' => __('Cancel this booking? Your credit comes back. Press the button again to confirm.', 'glut-classes'),
+                'confirmLate' => __('Free cancellation has closed, so the credit will not come back. Press the button again to confirm.', 'glut-classes'),
+                'confirmLeave' => __('Leave the waitlist for this session? Press the button again to confirm.', 'glut-classes'),
+                'yesCancel' => __('Yes, cancel', 'glut-classes'),
+                'yesLate' => __('Yes, cancel without refund', 'glut-classes'),
+                'yesLeave' => __('Yes, leave', 'glut-classes'),
+                'keep' => __('Keep it', 'glut-classes'),
                 'error' => __('Something went wrong. Please try again.', 'glut-classes'),
                 'buy' => __('Buy a class pack', 'glut-classes'),
                 'pay' => __('Book, %s', 'glut-classes'),
@@ -233,7 +257,23 @@ final class Shortcodes
             <div class="glut-member glut-member--guest">
                 <div class="glut-member__login">
                     <h2><?php esc_html_e('Log in', 'glut-classes'); ?></h2>
-                    <?php wp_login_form(['redirect' => $redirect, 'label_username' => __('Email or username', 'glut-classes'), 'remember' => true]); ?>
+                    <?php echo $this->loginNotice(); ?>
+                    <?php
+                    $marker = static fn() => '<input type="hidden" name="glut_member_login" value="1">';
+                    add_filter('login_form_middle', $marker);
+                    wp_login_form([
+                        'redirect' => $redirect,
+                        'label_username' => __('Email or username', 'glut-classes'),
+                        'label_remember' => __('Keep me logged in', 'glut-classes'),
+                        'label_log_in' => __('Log in', 'glut-classes'),
+                        'value_username' => isset($_GET['user']) ? sanitize_user(wp_unslash($_GET['user'])) : '',
+                        'remember' => true,
+                        'required_username' => true,
+                        'required_password' => true,
+                    ]);
+                    remove_filter('login_form_middle', $marker);
+                    ?>
+                    <p class="glut-member__lost"><a class="glut-link" href="<?php echo esc_url(wp_lostpassword_url(Mailer::memberUrl())); ?>"><?php esc_html_e('Forgot your password?', 'glut-classes'); ?></a></p>
                 </div>
                 <div class="glut-member__new">
                     <h2><?php esc_html_e('New here?', 'glut-classes'); ?></h2>
@@ -445,7 +485,17 @@ final class Shortcodes
         return '<p class="glut-notice" role="status">' . esc_html($messages[$code]) . $extra . '</p>';
     }
 
-    private function accountLine(array $account): string
+    private function loginNotice(): string
+    {
+        $code = isset($_GET['login']) ? sanitize_key(wp_unslash($_GET['login'])) : '';
+        $messages = [
+            'failed' => __('That email and password do not match. Check them and try again, or reset your password below.', 'glut-classes'),
+            'empty' => __('Fill in your email and your password to log in.', 'glut-classes'),
+        ];
+        return isset($messages[$code]) ? '<p class="glut-notice glut-notice--error" role="alert">' . esc_html($messages[$code]) . '</p>' : '';
+    }
+
+        private function accountLine(array $account): string
     {
         if ($account['member']) {
             return sprintf(__('Membership active until %s.', 'glut-classes'), $account['member_until']);

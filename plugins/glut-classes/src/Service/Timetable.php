@@ -113,7 +113,7 @@ final class Timetable
             $history[] = [
                 'delta' => (int) $entry->delta,
                 'reason' => $this->presenter->reasonLabel($entry->reason),
-                'when' => wp_date('j M Y', strtotime($entry->created_at . ' UTC')),
+                'when' => wp_date(wp_date('Y', strtotime($entry->created_at . ' UTC')) === wp_date('Y') ? 'j M' : 'j M Y', strtotime($entry->created_at . ' UTC')),
                 'note' => $entry->note,
             ];
         }

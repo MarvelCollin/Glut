@@ -177,7 +177,7 @@ html:not(.js) .glut-tt__days { display: none; }
 .glut-tt__day-tab:hover { background: rgba(19, 16, 14, .14); }
 .glut-tt__day-tab[aria-selected="true"] { background: var(--soot); color: var(--cream); }
 html:not(.js) .glut-tt__day + .glut-tt__day { margin-top: 48px; }
-.glut-tt__date { font: 400 clamp(1.75rem, 1.3rem + 1.4vw, 2.75rem)/1 var(--display); text-transform: uppercase; margin-bottom: 16px; }
+.glut-tt .glut-tt__date { margin-top: 0; font: 400 clamp(1.75rem, 1.3rem + 1.4vw, 2.75rem)/1 var(--display); text-transform: uppercase; margin-bottom: 16px; }
 .glut-tt__list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
 .glut-tt__row { display: grid; grid-template-columns: minmax(110px, 1.2fr) 4fr minmax(140px, 1.6fr) minmax(170px, 1.6fr); gap: 16px 24px; align-items: center; padding: 18px 20px; background: var(--linen-2); transition: background-color .3s ease; }
 .glut-tt__row.is-booked { background: #f6c9b4; }
@@ -188,7 +188,7 @@ html:not(.js) .glut-tt__day + .glut-tt__day { margin-top: 48px; }
 .glut-tt__time { margin: 0; display: grid; }
 .glut-tt__time time { font: 400 2.5rem/1 var(--display); }
 .glut-tt__time span { font-size: var(--step-small); color: var(--muted-on-light); }
-.glut-tt__class { font: 500 var(--step-lead)/1.15 var(--text); margin: 0 0 4px; }
+.glut-tt .glut-tt__class { font: 500 var(--step-lead)/1.15 var(--text); margin: 0 0 4px; }
 .glut-tt__class a { text-decoration: none; }
 .glut-tt__class a:hover { text-decoration: underline; }
 .glut-tt__meta { margin: 0; color: var(--muted-on-light); font-size: var(--step-body); }
@@ -206,8 +206,14 @@ html:not(.js) .glut-tt__day + .glut-tt__day { margin-top: 48px; }
 .glut-btn:active { transform: scale(.96); }
 .glut-btn[disabled] { opacity: .5; cursor: progress; }
 .glut-btn--ghost { background: transparent; color: inherit; box-shadow: inset 0 0 0 2px currentColor; }
+.glut-btn.is-armed { background: var(--ember); color: var(--soot); box-shadow: none; }
+.glut-btn--keep { margin-left: 8px; }
+.glut-member__ledger td:first-child { white-space: nowrap; }
+input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--soot); vertical-align: -3px; }
 .glut-notice { padding: 16px 20px; background: var(--soot); color: var(--cream); margin-bottom: 24px; }
 .glut-notice a { color: var(--ember); }
+.glut-notice--error { box-shadow: inset 5px 0 0 var(--ember); padding-left: 24px; }
+.glut-member__lost { margin: 4px 0 0; font-size: var(--step-small); }
 .glut-link { margin-left: 6px; }
 
 .classes { padding-block: var(--gap); }
@@ -268,6 +274,7 @@ html:not(.js) .glut-tt__day + .glut-tt__day { margin-top: 48px; }
 .footer__legal { font-size: var(--step-small); margin: 0; }
 
 .page-head { position: relative; min-height: 64svh; display: flex; align-items: flex-end; padding: calc(var(--header-h) + 48px) 0 clamp(32px, 4vw, 64px); overflow: hidden; }
+.page-head:not(.page-head--picture) { min-height: clamp(320px, 46svh, 520px); }
 .page-head--picture { min-height: 78svh; }
 .page-head__media { position: absolute; inset: -8% 0; contain: strict; }
 .page-head__media img { width: 100%; height: 100%; object-fit: cover; }
@@ -435,6 +442,7 @@ input[type="submit"]:hover, .woocommerce .button:hover { background: var(--ember
   .glut-tt__time { grid-column: 1; grid-row: 1; display: flex; gap: 12px; align-items: baseline; }
   .glut-tt__time time { font-size: 2rem; }
   .glut-tt__action { grid-column: 2; grid-row: 1; justify-content: flex-end; }
+  .glut-tt__action:has(.is-armed), .glut-tt__row.is-booked .glut-tt__action, .glut-tt__row.is-waitlist .glut-tt__action { grid-column: 1 / -1; grid-row: 3; justify-content: flex-start; }
   .glut-tt__what { grid-column: 1; grid-row: 2; }
   .glut-tt__spots { grid-column: 2; grid-row: 2; align-self: end; text-align: right; font-size: var(--step-small); }
   .glut-tt__days { grid-template-columns: repeat(7, 1fr); gap: 4px; }
