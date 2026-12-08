@@ -38,6 +38,11 @@ final class Controller
                     'default' => wp_date('Y-m-d'),
                     'sanitize_callback' => 'sanitize_text_field',
                 ],
+                'class' => [
+                    'type' => 'integer',
+                    'default' => 0,
+                    'sanitize_callback' => 'absint',
+                ],
                 'days' => [
                     'type' => 'integer',
                     'default' => 7,
@@ -77,7 +82,7 @@ final class Controller
     public function sessions(WP_REST_Request $request): WP_REST_Response
     {
         $response = new WP_REST_Response([
-            'days' => $this->timetable->days((string) $request['from'], (int) $request['days'], get_current_user_id()),
+            'days' => $this->timetable->days((string) $request['from'], (int) $request['days'], get_current_user_id(), (int) $request['class']),
         ]);
         $response->header('Cache-Control', is_user_logged_in() ? 'no-store' : 'public, max-age=30');
         return $response;

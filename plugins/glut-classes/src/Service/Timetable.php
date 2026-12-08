@@ -24,7 +24,7 @@ final class Timetable
     ) {
     }
 
-    public function days(string $from, int $days, int $userId = 0): array
+    public function days(string $from, int $days, int $userId = 0, int $classId = 0): array
     {
         $zone = wp_timezone();
         $start = DateTimeImmutable::createFromFormat('!Y-m-d', $from, $zone) ?: new DateTimeImmutable('today', $zone);
@@ -49,6 +49,9 @@ final class Timetable
         }
         $nowUtc = current_time('mysql', true);
         foreach ($rows as $row) {
+            if ($classId && (int) $row->class_id !== $classId) {
+                continue;
+            }
             $booking = $mine[(int) $row->id] ?? null;
             if ($booking && !in_array($booking->status, Policy::ACTIVE, true)) {
                 $booking = null;

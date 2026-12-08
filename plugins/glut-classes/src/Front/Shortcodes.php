@@ -64,7 +64,8 @@ final class Shortcodes
 
     public function timetable($atts = []): string
     {
-        $atts = shortcode_atts(['days' => 7], $atts, 'glut_timetable');
+        $atts = shortcode_atts(['days' => 7, 'class' => 0], $atts, 'glut_timetable');
+        $classId = absint($atts['class']);
         $days = max(1, min(14, absint($atts['days'])));
         $from = isset($_GET['tt_from']) ? sanitize_text_field(wp_unslash($_GET['tt_from'])) : wp_date('Y-m-d');
         if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $from) || $from < wp_date('Y-m-d')) {
@@ -72,13 +73,13 @@ final class Shortcodes
         }
         wp_enqueue_script('glut-timetable');
         $userId = get_current_user_id();
-        $data = $this->timetable->days($from, $days, $userId);
+        $data = $this->timetable->days($from, $days, $userId, $classId);
         $account = $userId ? $this->timetable->account($userId) : null;
         $prev = gmdate('Y-m-d', strtotime($from . ' -' . $days . ' days'));
         $next = gmdate('Y-m-d', strtotime($from . ' +' . $days . ' days'));
         ob_start();
         ?>
-        <div class="glut-tt" data-glut-timetable data-from="<?php echo esc_attr($from); ?>" data-days="<?php echo esc_attr((string) $days); ?>">
+        <div class="glut-tt" data-glut-timetable data-from="<?php echo esc_attr($from); ?>" data-days="<?php echo esc_attr((string) $days); ?>" data-class="<?php echo esc_attr((string) $classId); ?>">
             <?php echo $this->flash(); ?>
             <div class="glut-tt__bar">
                 <p class="glut-tt__account" data-glut-account>

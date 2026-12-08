@@ -42,7 +42,7 @@
   const accountText = (data) => data.member ? t.member : (data.credits === 1 ? t.credit : fmt(t.credits, data.credits));
 
   const refresh = async (root) => {
-    const data = await api(`/sessions?from=${root.dataset.from}&days=${root.dataset.days}`);
+    const data = await api(`/sessions?from=${root.dataset.from}&days=${root.dataset.days}&class=${root.dataset.class || 0}`);
     data.days.forEach((day) => day.sessions.forEach((s) => {
       const row = root.querySelector(`[data-session="${s.id}"]`);
       if (!row) return;
