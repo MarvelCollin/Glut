@@ -233,19 +233,23 @@
     const loop = gsap.to(track, { xPercent: -50, duration: 38, ease: 'none', repeat: -1, paused: true });
     const speed = gsap.quickTo(loop, 'timeScale', { duration: 0.3, ease: 'power1' });
     const clamp = gsap.utils.clamp(-4, 4);
+    let inView = false;
     ScrollTrigger.create({
       trigger: track,
       start: 'top bottom',
       end: 'bottom top',
       onUpdate: (self) => speed(clamp(1 + self.getVelocity() / 600)),
-      onToggle: (self) => (self.isActive ? loop.resume() : loop.pause()),
+      onToggle: (self) => { inView = self.isActive; if (inView && !document.hidden) loop.resume(); else loop.pause(); },
     });
+    const resumeAfterTick = () => { gsap.ticker.remove(resumeAfterTick); if (inView && !document.hidden) loop.resume(); };
+    document.addEventListener('visibilitychange', () => { if (document.hidden) loop.pause(); else gsap.ticker.add(resumeAfterTick); });
   };
 
   menu();
   headerInk();
   if (!motion) return;
   gsap.registerPlugin(ScrollTrigger);
+  ScrollTrigger.config({ autoRefreshEvents: 'DOMContentLoaded,load,resize' });
   smooth();
   heroScroll();
   words();
