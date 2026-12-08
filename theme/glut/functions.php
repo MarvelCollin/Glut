@@ -2,7 +2,7 @@
 
 defined('ABSPATH') || exit;
 
-define('GLUT_THEME_VERSION', '1.0.4');
+define('GLUT_THEME_VERSION', '1.1.0');
 
 add_action('after_setup_theme', function () {
     load_theme_textdomain('glut', get_template_directory() . '/languages');
@@ -34,7 +34,11 @@ add_action('wp_head', function () {
     $uri = get_template_directory_uri();
     printf('<link rel="preload" href="%s" as="font" type="font/woff2" crossorigin>' . "\n", esc_url($uri . '/assets/fonts/bebas-neue-latin-400-normal.woff2'));
     printf('<link rel="preload" href="%s" as="font" type="font/woff2" crossorigin>' . "\n", esc_url($uri . '/assets/fonts/eb-garamond-latin-400-normal.woff2'));
-    echo "<script>document.documentElement.classList.add('js');if(!matchMedia('(prefers-reduced-motion: reduce)').matches){document.documentElement.classList.add('motion')}</script>\n";
+    echo "<script>(function(d){d.classList.add('js');if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;d.classList.add('motion');setTimeout(function(){if(!d.classList.contains('is-ready'))d.classList.remove('motion')},5000)})(document.documentElement)</script>\n";
+}, 1);
+
+add_action('wp_footer', function () {
+    echo "<script>(function(h){if(!h)return;var y=h.offsetHeight/2,s=document.querySelectorAll('[data-ink]'),i,r,hero=document.querySelector('[data-hero]');for(i=0;i<s.length;i++){r=s[i].getBoundingClientRect();if(r.top<=y&&r.bottom>y){h.classList.toggle('is-light',s[i].getAttribute('data-ink')==='light');h.style.setProperty('--header-bg',getComputedStyle(s[i]).backgroundColor);break}}h.classList.toggle('is-solid',hero?hero.getBoundingClientRect().bottom<innerHeight*.55:scrollY>40)})(document.querySelector('[data-header]'))</script>\n";
 }, 1);
 
 add_filter('body_class', function (array $classes) {

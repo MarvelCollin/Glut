@@ -1,6 +1,6 @@
 <?php defined('ABSPATH') || exit; ?>
 </main>
-<footer class="site-footer" data-ink="dark">
+<footer class="site-footer" data-ink="light">
     <div class="footer__marquee" aria-hidden="true">
         <div class="footer__track" data-marquee>
             <span>Glut</span><span>Sauna</span><span>Kaltbad</span><span>Glut</span><span>Sauna</span><span>Kaltbad</span>

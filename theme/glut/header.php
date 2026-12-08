@@ -22,7 +22,7 @@
         </ul>
     </nav>
     <a class="btn btn--accent nav__book" href="<?php echo esc_url(home_url('/timetable/')); ?>"><?php echo glut_roll(__('Book a place', 'glut')); ?></a>
-    <button class="nav__toggle" type="button" aria-expanded="false" aria-controls="menu-panel" data-menu-toggle><?php esc_html_e('Menu', 'glut'); ?></button>
+    <button class="nav__toggle" type="button" aria-expanded="false" aria-controls="menu-panel" data-menu-toggle data-close-label="<?php esc_attr_e('Close', 'glut'); ?>"><?php esc_html_e('Menu', 'glut'); ?></button>
 </header>
 <div class="menu-panel" id="menu-panel" hidden data-menu-panel>
     <nav aria-label="<?php esc_attr_e('Main', 'glut'); ?>">
