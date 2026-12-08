@@ -14,14 +14,15 @@ function glut_upsert_post(string $type, string $slug, array $data): int
 }
 
 $rooms = [
-    'ofenraum' => ['Ofenraum', '90 degrees'],
-    'kaltbecken' => ['Kaltbecken', '4 degrees'],
-    'ruhehaus' => ['Ruhehaus', '21 degrees'],
+    'ofenraum' => ['Ofenraum', '90 degrees', 'stove room'],
+    'kaltbecken' => ['Kaltbecken', '4 degrees', 'cold plunge'],
+    'ruhehaus' => ['Ruhehaus', '21 degrees', 'rest house'],
 ];
 $roomIds = [];
-foreach ($rooms as $slug => [$name, $note]) {
+foreach ($rooms as $slug => [$name, $note, $gloss]) {
     $term = term_exists($slug, 'glut_room') ?: wp_insert_term($name, 'glut_room', ['slug' => $slug]);
     $roomIds[$slug] = (int) $term['term_id'];
+    wp_update_term($roomIds[$slug], 'glut_room', ['description' => $gloss]);
     update_term_meta($roomIds[$slug], 'glut_room_note', $note);
 }
 

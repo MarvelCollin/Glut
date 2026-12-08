@@ -30,7 +30,7 @@ final class Presenter
             'class_url' => get_permalink((int) $session->class_id),
             'summary' => wp_strip_all_tags(get_the_excerpt((int) $session->class_id)),
             'host' => $session->instructor_id ? $this->title((int) $session->instructor_id) : '',
-            'room' => $room && !is_wp_error($room) ? $room->name : '',
+            'room' => $room && !is_wp_error($room) ? ($room->description ? sprintf('%s (%s)', $room->name, $room->description) : $room->name) : '',
             'starts' => gmdate('c', $starts),
             'day' => wp_date('Y-m-d', $starts),
             'day_label' => wp_date(_x('l j F', 'timetable day heading', 'glut-classes'), $starts),

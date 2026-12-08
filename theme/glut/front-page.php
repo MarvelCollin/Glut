@@ -72,17 +72,17 @@ $fly = ['smoke-stove', 'heater-stones', 'ladle-bucket', 'bucket-vihta', 'ice-lak
         <div class="rooms__steps" data-steps>
             <article class="room room--ofen" data-step>
                 <p class="room__figure">90°</p>
-                <h3 class="room__name"><?php esc_html_e('Ofenraum', 'glut'); ?></h3>
+                <h3 class="room__name"><?php esc_html_e('Ofenraum', 'glut'); ?> <span class="room__gloss"><?php esc_html_e('the stove room', 'glut'); ?></span></h3>
                 <p><?php esc_html_e('A Finnish wood stove under 300 kilos of peridotite, three benches of aspen, fourteen places. The fire is lit at six every morning.', 'glut'); ?></p>
             </article>
             <article class="room room--kalt" data-step>
                 <p class="room__figure">4°</p>
-                <h3 class="room__name"><?php esc_html_e('Kaltbecken', 'glut'); ?></h3>
+                <h3 class="room__name"><?php esc_html_e('Kaltbecken', 'glut'); ?> <span class="room__gloss"><?php esc_html_e('the cold plunge', 'glut'); ?></span></h3>
                 <p><?php esc_html_e('A chilled plunge for four, kept at four degrees. From December to February the jetty ladder goes straight into the Elbe.', 'glut'); ?></p>
             </article>
             <article class="room room--ruhe" data-step>
                 <p class="room__figure">21°</p>
-                <h3 class="room__name"><?php esc_html_e('Ruhehaus', 'glut'); ?></h3>
+                <h3 class="room__name"><?php esc_html_e('Ruhehaus', 'glut'); ?> <span class="room__gloss"><?php esc_html_e('the rest house', 'glut'); ?></span></h3>
                 <p><?php esc_html_e('Wool blankets, low chairs and a long window onto the river and the cranes of Waltershof.', 'glut'); ?></p>
             </article>
         </div>
