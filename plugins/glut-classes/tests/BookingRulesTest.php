@@ -2,7 +2,9 @@
 
 use Glut\Classes\Domain\BookingError;
 use Glut\Classes\Domain\Policy;
+use Glut\Classes\Install\Schema;
 use Glut\Classes\Plugin;
+use Glut\Classes\Service\Memberships;
 use PHPUnit\Framework\TestCase;
 
 final class BookingRulesTest extends TestCase
@@ -294,5 +296,106 @@ final class BookingRulesTest extends TestCase
         $order->update_status('completed');
         $this->assertSame(0, $this->balance($member));
         $this->assertSame(1, Plugin::instance()->sessions()->taken($session));
+    }
+
+    public function test_leaving_the_waitlist_costs_nothing_and_moves_the_next_member_up(): void
+    {
+        $session = $this->session(1);
+        Plugin::instance()->booking()->book($this->member(1), $session);
+        $leaver = $this->member(1);
+        $leaving = Plugin::instance()->booking()->book($leaver, $session);
+        $next = Plugin::instance()->booking()->book($this->member(1), $session);
+        $this->assertSame(2, Plugin::instance()->bookings()->waitlistPosition($next));
+        $result = Plugin::instance()->booking()->cancel((int) $leaving->id, $leaver);
+        $this->assertSame(Policy::CANCELLED, $result->booking->status);
+        $this->assertSame(0, $result->refunded);
+        $this->assertNull($result->promoted);
+        $this->assertSame(1, $this->balance($leaver));
+        $this->assertSame(1, Plugin::instance()->bookings()->waitlistPosition(Plugin::instance()->bookings()->find((int) $next->id)));
+        $this->assertSame(1, Plugin::instance()->sessions()->taken($session));
+    }
+
+    public function test_cancelling_the_same_booking_twice_refunds_once(): void
+    {
+        $member = $this->member(1);
+        $booking = Plugin::instance()->booking()->book($member, $this->session(4));
+        Plugin::instance()->booking()->cancel((int) $booking->id, $member);
+        $this->assertRefused('not_cancellable', fn() => Plugin::instance()->booking()->cancel((int) $booking->id, $member));
+        $this->assertRefused('not_cancellable', fn() => Plugin::instance()->booking()->cancel((int) $booking->id, 0, true, true));
+        $this->assertSame(1, $this->balance($member));
+    }
+
+    public function test_cancelling_a_cancelled_session_again_is_refused_and_refunds_once(): void
+    {
+        $session = $this->session(4, 48, 2);
+        $member = $this->member(2);
+        Plugin::instance()->booking()->book($member, $session);
+        $this->assertSame(1, Plugin::instance()->booking()->cancelSession($session));
+        $this->assertRefused('invalid', fn() => Plugin::instance()->booking()->cancelSession($session));
+        $this->assertSame(2, $this->balance($member));
+        $this->assertRefused('closed', fn() => Plugin::instance()->booking()->book($member, $session));
+    }
+
+    public function test_an_expired_membership_falls_back_to_credits_and_is_refused_without_them(): void
+    {
+        $withCredits = $this->member(1, true);
+        $without = $this->member(0, true);
+        foreach ([$withCredits, $without] as $id) {
+            update_user_meta($id, Memberships::UNTIL, gmdate('Y-m-d H:i:s', time() - 60));
+        }
+        $session = $this->session(4);
+        $booking = Plugin::instance()->booking()->book($withCredits, $session);
+        $this->assertSame('credits', $booking->source);
+        $this->assertSame(0, $this->balance($withCredits));
+        $this->assertRefused('no_credits', fn() => Plugin::instance()->booking()->book($without, $session));
+    }
+
+    public function test_a_waitlisted_member_with_a_membership_is_promoted_without_spending_credits(): void
+    {
+        $session = $this->session(1, 48, 2);
+        $first = $this->member(2);
+        $held = Plugin::instance()->booking()->book($first, $session);
+        $member = $this->member(0, true);
+        $waiting = Plugin::instance()->booking()->book($member, $session);
+        $result = Plugin::instance()->booking()->cancel((int) $held->id, $first);
+        $promoted = Plugin::instance()->bookings()->find((int) $waiting->id);
+        $this->assertSame((int) $waiting->id, $result->promoted);
+        $this->assertSame('membership', $promoted->source);
+        $this->assertSame(0, (int) $promoted->credits_used);
+        $this->assertSame(0, $this->balance($member));
+    }
+
+    public function test_a_late_cancel_still_hands_the_place_to_the_waitlist(): void
+    {
+        $session = $this->session(1, 3);
+        $late = $this->member(1);
+        $held = Plugin::instance()->booking()->book($late, $session);
+        $waiting = Plugin::instance()->booking()->book($this->member(1), $session);
+        $result = Plugin::instance()->booking()->cancel((int) $held->id, $late);
+        $this->assertSame(Policy::LATE_CANCEL, $result->booking->status);
+        $this->assertSame(0, $this->balance($late));
+        $this->assertSame((int) $waiting->id, $result->promoted);
+    }
+
+    public function test_a_place_freed_after_the_start_is_not_given_to_the_waitlist(): void
+    {
+        $session = $this->session(1);
+        $first = $this->member(1);
+        $held = Plugin::instance()->booking()->book($first, $session);
+        $waiter = $this->member(1);
+        $waiting = Plugin::instance()->booking()->book($waiter, $session);
+        global $wpdb;
+        $wpdb->update(Schema::tables()['sessions'], ['starts_at' => gmdate('Y-m-d H:i:s', time() - 600)], ['id' => $session]);
+        $this->assertRefused('not_cancellable', fn() => Plugin::instance()->booking()->cancel((int) $held->id, $first));
+        $result = Plugin::instance()->booking()->cancel((int) $held->id, 0, true, false);
+        $this->assertNull($result->promoted);
+        $this->assertSame(Policy::WAITLIST, Plugin::instance()->bookings()->find((int) $waiting->id)->status);
+        $this->assertSame(1, $this->balance($waiter));
+    }
+
+    public function test_the_timetable_falls_back_to_today_for_an_impossible_date(): void
+    {
+        $rows = Plugin::instance()->timetable()->days('2026-13-45', 1);
+        $this->assertSame(wp_date('Y-m-d'), $rows[0]['date']);
     }
 }
