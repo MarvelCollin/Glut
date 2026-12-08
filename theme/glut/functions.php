@@ -104,6 +104,22 @@ add_filter('woocommerce_enqueue_styles', function (array $styles) {
 
 add_filter('woocommerce_add_to_cart_redirect', fn() => wc_get_checkout_url());
 add_filter('wc_add_to_cart_message_html', '__return_empty_string');
+add_filter('woocommerce_cart_item_permalink', '__return_empty_string');
+add_filter('woocommerce_order_item_permalink', '__return_false');
+
+add_action('template_redirect', function () {
+    if (!function_exists('is_product')) {
+        return;
+    }
+    if (is_shop() || is_product() || is_product_taxonomy()) {
+        wp_safe_redirect(home_url('/passes/'), 301);
+        exit;
+    }
+    if (is_cart()) {
+        wp_safe_redirect(WC()->cart && !WC()->cart->is_empty() ? wc_get_checkout_url() : home_url('/passes/'));
+        exit;
+    }
+});
 
 add_action('init', function () {
     remove_action('woocommerce_before_main_content', 'woocommerce_breadcrumb', 20);

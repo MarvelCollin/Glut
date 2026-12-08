@@ -40,6 +40,7 @@ $options = [
     'woocommerce_email_body_background_color' => '#f3eee8',
     'woocommerce_email_text_color' => '#13100e',
     'woocommerce_email_footer_text_color' => '#f3eee8',
+    'woocommerce_enable_reviews' => 'no',
 ];
 foreach ($options as $key => $value) {
     update_option($key, $value);
