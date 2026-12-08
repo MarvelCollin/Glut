@@ -16,7 +16,7 @@ $fly = ['smoke-stove', 'heater-stones', 'ladle-bucket', 'bucket-vihta', 'ice-lak
             <p class="hero__lead"><?php esc_html_e('Aufguss rituals, plunge courses and silent evenings in Hamburg-Altona, booked by the session.', 'glut'); ?></p>
             <a class="btn btn--accent" href="<?php echo esc_url(home_url('/timetable/')); ?>"><?php echo glut_roll(__("This week's timetable", 'glut')); ?></a>
         </div>
-        <p class="hero__mark" aria-hidden="true" data-hero-mark>Glut</p>
+        <p class="hero__mark" aria-hidden="true" data-hero-mark><?php foreach (str_split('Glut') as $i => $letter) : ?><span class="mark-c" style="--i:<?php echo (int) $i; ?>"><?php echo esc_html($letter); ?></span><?php endforeach; ?></p>
     </div>
 </section>
 
@@ -37,7 +37,6 @@ $fly = ['smoke-stove', 'heater-stones', 'ladle-bucket', 'bucket-vihta', 'ice-lak
         <h2 class="round__title" id="round-title"><?php esc_html_e('One round, forty minutes', 'glut'); ?></h2>
         <svg class="round__door" viewBox="0 0 200 320" aria-hidden="true" focusable="false">
             <rect x="20" y="10" width="160" height="300" rx="4" />
-            <rect x="62" y="48" width="76" height="96" rx="38" />
             <line x1="150" y1="170" x2="150" y2="210" />
             <rect x="20" y="300" width="160" height="10" />
         </svg>
