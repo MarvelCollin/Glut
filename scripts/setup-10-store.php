@@ -47,7 +47,7 @@ foreach ($options as $key => $value) {
 update_option('woocommerce_cod_settings', [
     'enabled' => 'yes',
     'title' => 'Pay at the front desk',
-    'description' => 'Pay by card or cash on your first visit. Your credits are ready to use as soon as the order is placed.',
+    'description' => 'Pay by card or cash on your first visit. Your place and credits are confirmed as soon as the order is placed.',
     'instructions' => 'Pay at the front desk on your first visit. Bring this order number.',
     'enable_for_methods' => [],
     'enable_for_virtual' => 'yes',
