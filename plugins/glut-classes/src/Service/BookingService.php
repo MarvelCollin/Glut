@@ -79,13 +79,13 @@ final class BookingService
     {
         $result = $this->transaction(function () use ($bookingId, $actingUserId, $asStaff, $staffRefund) {
             $peek = $this->bookings->find($bookingId);
-            if (!$peek) {
-                throw new BookingError('not_found', __('That booking does not exist.', 'glut-classes'), 404);
+            if (!$peek || (!$asStaff && (int) $peek->user_id !== $actingUserId)) {
+                throw $this->bookingNotFound();
             }
             $session = $this->sessions->lock((int) $peek->session_id);
             $booking = $this->bookings->lock($bookingId);
-            if (!$asStaff && (int) $booking->user_id !== $actingUserId) {
-                throw new BookingError('forbidden', __('You can only cancel your own bookings.', 'glut-classes'), 403);
+            if (!$session || !$booking) {
+                throw $this->bookingNotFound();
             }
             $startsAt = Policy::utc($session->starts_at);
             $now = $this->now();
@@ -189,6 +189,11 @@ final class BookingService
             return (int) $candidate->id;
         }
         return null;
+    }
+
+    private function bookingNotFound(): BookingError
+    {
+        return new BookingError('not_found', __('That booking does not exist.', 'glut-classes'), 404);
     }
 
     private function label(object $session): string

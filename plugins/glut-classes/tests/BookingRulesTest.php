@@ -222,7 +222,7 @@ final class BookingRulesTest extends TestCase
         $owner = $this->member(1);
         $other = $this->member(1);
         $booking = Plugin::instance()->booking()->book($owner, $this->session(4));
-        $this->assertRefused('forbidden', fn() => Plugin::instance()->booking()->cancel((int) $booking->id, $other));
+        $this->assertRefused('not_found', fn() => Plugin::instance()->booking()->cancel((int) $booking->id, $other));
         $this->assertSame(Policy::BOOKED, Plugin::instance()->bookings()->find((int) $booking->id)->status);
     }
 

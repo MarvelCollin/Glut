@@ -40,7 +40,7 @@ Every form posts to `admin-post.php` with a nonce, so booking works without Java
 | `POST /bookings/{id}/cancel` | the booking's owner | Cancels and refunds when in time. |
 | `GET /me` | logged in | Credits, membership and upcoming bookings. |
 
-Write routes need the `wp_rest` nonce (`X-WP-Nonce`). Refusals come back as `glut_no_credits`, `glut_closed`, `glut_duplicate`, `glut_not_cancellable`, `glut_forbidden` or `glut_not_found`, with the right HTTP status and a readable message.
+Write routes need the `wp_rest` nonce (`X-WP-Nonce`). Refusals come back as `glut_no_credits`, `glut_closed`, `glut_duplicate`, `glut_not_cancellable` or `glut_not_found` (also for someone else's booking, so a booking id gives nothing away), with the right HTTP status and a readable message.
 
 ## Staff screens
 
