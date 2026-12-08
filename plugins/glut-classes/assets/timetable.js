@@ -1,0 +1,130 @@
+(() => {
+  const cfg = window.glutClasses;
+  if (!cfg || !window.fetch) return;
+  const t = cfg.i18n;
+  const fmt = (s, ...v) => { let i = 0; return s.replace(/%(\d\$)?d/g, (m, pos) => String(pos ? v[parseInt(pos, 10) - 1] : v[i++])); };
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+  const api = async (path, method = 'GET') => {
+    const res = await fetch(cfg.root + path, {
+      method,
+      credentials: 'same-origin',
+      headers: cfg.nonce ? { 'X-WP-Nonce': cfg.nonce } : {},
+    });
+    const body = await res.json().catch(() => ({}));
+    if (!res.ok) throw Object.assign(new Error(body.message || t.error), { code: body.code });
+    return body;
+  };
+
+  const say = (root, text, extra) => {
+    const el = root.querySelector('[data-glut-status]');
+    if (!el) return;
+    el.innerHTML = esc(text) + (extra || '');
+    el.classList.add('is-on');
+    clearTimeout(el._t);
+    el._t = setTimeout(() => el.classList.remove('is-on'), 6000);
+  };
+
+  const actionHtml = (s) => {
+    if (s.past) return `<span class="glut-tt__note">${esc(t.started)}</span>`;
+    if (!cfg.loggedIn) return `<a class="glut-btn glut-btn--ghost" href="${esc(cfg.loginUrl)}">${esc(t.login)}</a>`;
+    if (s.mine && (s.mine.status === 'booked' || s.mine.status === 'waitlist')) {
+      const wait = s.mine.status === 'waitlist';
+      return `<span class="glut-tt__note">${esc(wait ? fmt(t.waitlist, s.mine.position) : t.booked)}</span>` +
+        `<button type="button" class="glut-btn glut-btn--ghost" data-cancel="${s.mine.booking_id}"${!wait && !s.refundable_now ? ' data-late' : ''}>${esc(wait ? t.leave : t.cancel)}</button>`;
+    }
+    if (s.mine) return `<span class="glut-tt__note">${esc(s.mine.status)}</span>`;
+    return `<button type="button" class="glut-btn${s.left > 0 ? '' : ' glut-btn--ghost'}" data-book="${s.id}">${esc(s.left > 0 ? t.book : t.join)}</button>`;
+  };
+
+  const spotsText = (s) => s.left > 0 ? fmt(t.left, s.left, s.capacity) : (s.waiting > 0 ? fmt(t.full, s.waiting) : t.fullNone);
+
+  const accountText = (data) => data.member ? t.member : (data.credits === 1 ? t.credit : fmt(t.credits, data.credits));
+
+  const refresh = async (root) => {
+    const data = await api(`/sessions?from=${root.dataset.from}&days=${root.dataset.days}`);
+    data.days.forEach((day) => day.sessions.forEach((s) => {
+      const row = root.querySelector(`[data-session="${s.id}"]`);
+      if (!row) return;
+      row.querySelector('[data-spots]').textContent = spotsText(s);
+      row.querySelector('[data-action]').innerHTML = actionHtml(s);
+      row.classList.toggle('is-full', s.left === 0);
+      row.classList.toggle('is-booked', !!s.mine && s.mine.status === 'booked');
+      row.classList.toggle('is-waitlist', !!s.mine && s.mine.status === 'waitlist');
+      row.classList.remove('is-pulse');
+      void row.offsetWidth;
+      row.classList.add('is-pulse');
+    }));
+  };
+
+  const updateAccount = (root, data) => {
+    const line = root.querySelector('[data-glut-account]');
+    if (line && typeof data.credits === 'number') {
+      const link = line.querySelector('a');
+      line.textContent = accountText(data) + ' ';
+      if (link) line.appendChild(link);
+    }
+    document.querySelectorAll('[data-glut-credits]').forEach((el) => { el.textContent = data.credits; });
+  };
+
+  const run = async (root, button, kind, id, late) => {
+    if (kind === 'cancel' && !window.confirm(late ? t.confirmLate : t.confirmCancel)) return;
+    button.disabled = true;
+    button.setAttribute('aria-busy', 'true');
+    try {
+      const data = kind === 'book' ? await api(`/sessions/${id}/book`, 'POST') : await api(`/bookings/${id}/cancel`, 'POST');
+      say(root, data.message);
+      updateAccount(root, data);
+      if (root.matches('[data-glut-timetable]')) await refresh(root);
+      else window.setTimeout(() => window.location.reload(), 900);
+    } catch (err) {
+      const extra = err.code === 'glut_no_credits' ? ` <a href="${esc(cfg.passesUrl)}">${esc(t.buy)}</a>` : '';
+      say(root, err.message, extra);
+      button.disabled = false;
+      button.removeAttribute('aria-busy');
+    }
+  };
+
+  const bindActions = (root) => {
+    root.addEventListener('submit', (e) => {
+      const form = e.target.closest('[data-glut-form]');
+      if (!form) return;
+      e.preventDefault();
+      const kind = form.dataset.glutForm === 'glut_book' ? 'book' : 'cancel';
+      const id = (form.querySelector('[name="session"]') || form.querySelector('[name="booking"]')).value;
+      run(root, form.querySelector('button'), kind, id, form.querySelector('.is-late') !== null);
+    });
+    root.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-book],[data-cancel]');
+      if (!b) return;
+      run(root, b, b.dataset.book ? 'book' : 'cancel', b.dataset.book || b.dataset.cancel, b.hasAttribute('data-late'));
+    });
+  };
+
+  const bindTabs = (root) => {
+    const tabs = [...root.querySelectorAll('[role="tab"]')];
+    const panels = [...root.querySelectorAll('[role="tabpanel"]')];
+    if (!tabs.length) return;
+    const show = (tab, focus) => {
+      tabs.forEach((x) => { const on = x === tab; x.setAttribute('aria-selected', on ? 'true' : 'false'); x.tabIndex = on ? 0 : -1; });
+      panels.forEach((p) => { p.hidden = p.id !== tab.getAttribute('aria-controls'); });
+      if (focus) tab.focus();
+      root.dispatchEvent(new CustomEvent('glut:day', { bubbles: true }));
+    };
+    tabs.forEach((tab, i) => {
+      tab.addEventListener('click', () => show(tab, false));
+      tab.addEventListener('keydown', (e) => {
+        const step = { ArrowRight: 1, ArrowLeft: -1, Home: -i, End: tabs.length - 1 - i }[e.key];
+        if (step === undefined) return;
+        e.preventDefault();
+        show(tabs[(i + step + tabs.length) % tabs.length], true);
+      });
+    });
+    const firstWithSessions = tabs.find((tab) => root.querySelector(`#${tab.getAttribute('aria-controls')} .glut-tt__row:not(.is-past)`)) || tabs[0];
+    show(firstWithSessions, false);
+    root.classList.add('is-ready');
+  };
+
+  document.querySelectorAll('[data-glut-timetable]').forEach((root) => { bindTabs(root); bindActions(root); });
+  document.querySelectorAll('[data-glut-member]').forEach(bindActions);
+})();

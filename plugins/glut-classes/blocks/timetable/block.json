@@ -1,0 +1,15 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "glut/timetable",
+  "title": "Class timetable",
+  "category": "widgets",
+  "icon": "calendar-alt",
+  "description": "The weekly class timetable with live places and booking.",
+  "textdomain": "glut-classes",
+  "attributes": {
+    "days": { "type": "integer", "default": 7 }
+  },
+  "supports": { "html": false, "align": ["wide", "full"] },
+  "editorScript": "file:./editor.js"
+}

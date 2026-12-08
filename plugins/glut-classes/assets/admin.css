@@ -1,0 +1,9 @@
+.glut-admin .glut-status { display: inline-block; padding: 2px 8px; border-radius: 3px; background: #f0f0f1; }
+.glut-admin .glut-status--booked { background: #e7f3ea; }
+.glut-admin .glut-status--attended { background: #d1ead6; }
+.glut-admin .glut-status--waitlist { background: #fcf3dc; }
+.glut-admin .glut-status--no_show,
+.glut-admin .glut-status--late_cancel { background: #fbe6e3; }
+.glut-admin .glut-status--cancelled { color: #646970; }
+.glut-admin .glut-inline { display: flex; gap: 4px; align-items: center; flex-wrap: wrap; }
+.glut-admin .glut-danger { margin-top: 32px; }
