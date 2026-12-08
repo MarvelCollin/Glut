@@ -1,7 +1,7 @@
 <?php
 /*
 Plugin Name: Glut performance
-Description: WebP sub-sizes, no emoji script, lighter front end for guests.
+Description: WebP sub-sizes, no emoji script, lighter front end.
 */
 
 add_filter('image_editor_output_format', function (array $formats) {
@@ -19,7 +19,7 @@ remove_action('admin_print_styles', 'print_emoji_styles');
 add_filter('emoji_svg_url', '__return_false');
 
 add_action('wp_enqueue_scripts', function () {
-    if (is_admin() || is_user_logged_in()) {
+    if (is_admin()) {
         return;
     }
     if (function_exists('is_woocommerce') && !is_cart() && !is_checkout() && !is_account_page()) {
@@ -47,7 +47,7 @@ add_action('wp_default_scripts', function (WP_Scripts $scripts) {
 });
 
 add_action('wp_enqueue_scripts', function () {
-    if (!is_admin() && !is_user_logged_in()) {
+    if (!is_admin()) {
         wp_dequeue_style('wc-ppcp-mini-cart-buttons');
     }
 }, 100);

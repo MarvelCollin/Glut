@@ -133,6 +133,7 @@ final class Controller
         $account = $this->timetable->account(get_current_user_id());
         $data['credits'] = $account['credits'];
         $data['member'] = $account['member'];
+        $data['member_until'] = $account['member_until'];
         $response = new WP_REST_Response($data);
         $response->header('Cache-Control', 'no-store');
         return $response;

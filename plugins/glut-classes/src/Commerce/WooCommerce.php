@@ -31,6 +31,7 @@ final class WooCommerce
         add_filter('woocommerce_checkout_registration_required', [$this, 'requireAccount']);
         add_filter('woocommerce_add_to_cart_validation', [$this, 'oneMembershipAtATime'], 10, 3);
         add_action('woocommerce_thankyou', [$this, 'thankYou'], 5);
+        add_filter('woocommerce_checkout_fields', [$this, 'leanCheckout']);
     }
 
     public function declareCompatibility(): void
@@ -149,6 +150,17 @@ final class WooCommerce
             }
         }
         return $required;
+    }
+
+    public function leanCheckout(array $fields): array
+    {
+        if (!function_exists('WC') || !WC()->cart || WC()->cart->needs_shipping() || !$this->requireAccount(false)) {
+            return $fields;
+        }
+        foreach (['billing_company', 'billing_address_1', 'billing_address_2', 'billing_city', 'billing_postcode', 'billing_state', 'billing_phone'] as $key) {
+            unset($fields['billing'][$key]);
+        }
+        return $fields;
     }
 
     public function oneMembershipAtATime(bool $valid, int $productId, int $quantity): bool

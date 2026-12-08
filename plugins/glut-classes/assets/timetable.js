@@ -2,7 +2,7 @@
   const cfg = window.glutClasses;
   if (!cfg || !window.fetch) return;
   const t = cfg.i18n;
-  const fmt = (s, ...v) => { let i = 0; return s.replace(/%(\d\$)?d/g, (m, pos) => String(pos ? v[parseInt(pos, 10) - 1] : v[i++])); };
+  const fmt = (s, ...v) => { let i = 0; return s.replace(/%(\d\$)?[ds]/g, (m, pos) => String(pos ? v[parseInt(pos, 10) - 1] : v[i++])); };
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
   const api = async (path, method = 'GET') => {
@@ -39,7 +39,7 @@
 
   const spotsText = (s) => s.left > 0 ? fmt(t.left, s.left, s.capacity) : (s.waiting > 0 ? fmt(t.full, s.waiting) : t.fullNone);
 
-  const accountText = (data) => data.member ? t.member : (data.credits === 1 ? t.credit : fmt(t.credits, data.credits));
+  const accountText = (data) => data.member ? fmt(t.member, data.member_until || '') : (data.credits === 1 ? t.credit : fmt(t.credits, data.credits));
 
   const refresh = async (root) => {
     const data = await api(`/sessions?from=${root.dataset.from}&days=${root.dataset.days}&class=${root.dataset.class || 0}`);

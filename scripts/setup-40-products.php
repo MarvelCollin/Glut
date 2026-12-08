@@ -3,8 +3,8 @@
 $cat = term_exists('passes', 'product_cat') ?: wp_insert_term('Passes', 'product_cat', ['slug' => 'passes']);
 $products = [
     'single-session' => ['Single session', '24', 1, 0, 'One credit. Books any one-credit session; two-credit sessions take two.', 1],
-    'five-sessions' => ['Five sessions', '110', 5, 0, 'Five credits, 22 euros a session. Share them with nobody, keep them as long as you like.', 2],
-    'ten-sessions' => ['Ten sessions', '200', 10, 0, 'Ten credits, 20 euros a session. The one most regulars buy.', 3],
+    'five-sessions' => ['Five sessions', '110', 5, 0, 'Five credits, 22 euros a session. Enough for a month of Tuesdays.', 2],
+    'ten-sessions' => ['Ten sessions', '200', 10, 0, 'Ten credits, 20 euros a session, the lowest price per visit.', 3],
     'glut-month' => ['Glut month', '95', 0, 30, 'Thirty days of unlimited booking. We email you five days before it ends; it never renews by itself.', 4],
 ];
 $membership = 0;
