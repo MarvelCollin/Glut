@@ -29,7 +29,7 @@ add_action('template_redirect', function () {
         wp_safe_redirect(home_url('/'), 301);
         exit;
     }
-});
+}, 0);
 
 add_filter('rest_endpoints', function (array $endpoints) {
     if (!current_user_can('list_users')) {

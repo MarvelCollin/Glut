@@ -37,7 +37,7 @@ glut_page('timetable', 'Timetable', '[glut_timetable days="7" level="2"]', [
 ]);
 
 glut_page('passes', 'Passes', "<h2>How credits work</h2><p>Every session on the timetable shows what it costs: one credit for most, two for the plunge course and the birch whisk ritual. Credits do not expire.</p><p>Cancel up to six hours before the start and the credit comes back to your account straight away. After that the place is held for you and the credit is used.</p><p>When a session is full you can join its waitlist without spending anything. If someone cancels, the first person on the list is booked in, the credit is taken and an email goes out at once.</p>[glut_plans]<h2>The month pass</h2><p>Thirty days of unlimited booking from the day you buy it. Five days before it ends we send an email with a one-step renewal link. Nothing is charged automatically.</p>", [
-    'glut_lead' => 'Buy credits in packs, or a month of unlimited sessions. Pay at the front desk on your first visit, or by card once online payments are switched on.',
+    'glut_lead' => 'Buy credits in packs, or a month of unlimited sessions. Credits are in your account the moment you order; pay at the front desk on your first visit.',
     'glut_picture' => 'ladle-bucket',
     'glut_description' => 'Class packs and the Glut month pass: prices, how credits work, cancellation and the waitlist.',
 ]);
