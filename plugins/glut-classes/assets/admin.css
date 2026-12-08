@@ -11,3 +11,13 @@
 .glut-admin__day.is-today { padding-left: 10px; border-left: 4px solid #d63638; }
 .glut-admin__sessions { table-layout: fixed; }
 .glut-admin__sessions th:first-child { width: 150px; }
+.glut-admin .glut-desk { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; margin-top: 24px; }
+.glut-admin .glut-desk__card { background: #fff; border: 1px solid #c3c4c7; padding: 4px 20px 20px; }
+.glut-admin .glut-desk__card h2 { margin-top: 16px; }
+.glut-today .is-now td { background: #fcf3dc; }
+@media (max-width: 782px) {
+  .glut-admin .widefat { display: block; overflow-x: auto; }
+  .glut-admin .glut-roster th:nth-child(2), .glut-admin .glut-roster td:nth-child(2) { display: none; }
+  .glut-admin .glut-desk { grid-template-columns: minmax(0, 1fr); }
+  .glut-admin .glut-desk__card .regular-text { width: 100%; }
+}

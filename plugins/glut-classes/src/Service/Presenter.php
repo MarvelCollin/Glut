@@ -82,6 +82,7 @@ final class Presenter
             'promotion' => __('Moved up from the waitlist', 'glut-classes'),
             'refund' => __('Returned on cancellation', 'glut-classes'),
             'adjustment' => __('Adjusted by the desk', 'glut-classes'),
+            'desk' => __('Paid at the desk', 'glut-classes'),
             'revoke' => __('Order refunded', 'glut-classes'),
         ];
         return $labels[$reason] ?? $reason;

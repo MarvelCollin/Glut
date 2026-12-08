@@ -34,10 +34,42 @@ final class BookingService
 
     public function book(int $userId, int $sessionId): object
     {
+        return $this->place($userId, $sessionId, false);
+    }
+
+    public function bookAtDesk(int $userId, int $sessionId, bool $paidAtDesk): object
+    {
+        return $this->place($userId, $sessionId, $paidAtDesk);
+    }
+
+    public function updateSession(int $sessionId, int $capacity, int $instructorId): int
+    {
+        $promoted = $this->transaction(function () use ($sessionId, $capacity, $instructorId) {
+            $session = $this->sessions->lock($sessionId);
+            if (!$session || $session->status !== 'scheduled') {
+                throw new BookingError('invalid', __('This session cannot be changed.', 'glut-classes'), 400);
+            }
+            if ($capacity < 1 || $capacity < $this->sessions->taken($sessionId)) {
+                throw new BookingError('over_capacity', __('More people are booked than that. Cancel bookings first.', 'glut-classes'), 400);
+            }
+            $this->sessions->update($sessionId, ['capacity' => $capacity, 'instructor_id' => $instructorId]);
+            $session = $this->sessions->lock($sessionId);
+            $count = 0;
+            while ($this->promoteNext($session) !== null) {
+                $count++;
+            }
+            return $count;
+        });
+        $this->flush();
+        return $promoted;
+    }
+
+    private function place(int $userId, int $sessionId, bool $topUpAtDesk): object
+    {
         if ($userId <= 0) {
             throw new BookingError('not_logged_in', __('Log in to book a session.', 'glut-classes'), 401);
         }
-        $booking = $this->transaction(function () use ($userId, $sessionId) {
+        $booking = $this->transaction(function () use ($userId, $sessionId, $topUpAtDesk) {
             $session = $this->sessions->lock($sessionId);
             if (!$session) {
                 throw new BookingError('not_found', __('That session does not exist.', 'glut-classes'), 404);
@@ -50,15 +82,18 @@ final class BookingService
                 throw new BookingError('duplicate', __('You already have a place or a waitlist spot in this session.', 'glut-classes'));
             }
             $cost = (int) $session->credits;
-            $source = $this->policy->entitlement(
-                $this->memberships->isActive($userId),
-                $this->ledger->balance($userId, true),
-                $cost
-            );
+            $member = $this->memberships->isActive($userId);
+            $balance = $this->ledger->balance($userId, true);
+            $hasRoom = $this->policy->hasRoom((int) $session->capacity, $this->sessions->taken($sessionId));
+            if ($topUpAtDesk && $hasRoom && !$member && $balance < $cost) {
+                $this->ledger->add($userId, $cost - max(0, $balance), 'desk', null, $this->label($session));
+                $balance = $this->ledger->balance($userId, true);
+            }
+            $source = $this->policy->entitlement($member, $balance, $cost);
             if ($source === null) {
                 throw new BookingError('no_credits', __('You need a class pack or a membership to book this session.', 'glut-classes'), 402);
             }
-            if ($this->policy->hasRoom((int) $session->capacity, $this->sessions->taken($sessionId))) {
+            if ($hasRoom) {
                 $credits = $source === 'credits' ? $cost : 0;
                 $id = $this->bookings->save($sessionId, $userId, Policy::BOOKED, $credits, $source, $existing);
                 if ($credits > 0) {
@@ -75,9 +110,9 @@ final class BookingService
         return $booking;
     }
 
-    public function cancel(int $bookingId, int $actingUserId, bool $asStaff = false, ?bool $staffRefund = null): object
+    public function cancel(int $bookingId, int $actingUserId, bool $asStaff = false, ?bool $staffRefund = null, bool $orderRefunded = false): object
     {
-        $result = $this->transaction(function () use ($bookingId, $actingUserId, $asStaff, $staffRefund) {
+        $result = $this->transaction(function () use ($bookingId, $actingUserId, $asStaff, $staffRefund, $orderRefunded) {
             $peek = $this->bookings->find($bookingId);
             if (!$peek || (!$asStaff && (int) $peek->user_id !== $actingUserId)) {
                 throw $this->bookingNotFound();
@@ -94,7 +129,7 @@ final class BookingService
             }
             if ($booking->status === Policy::WAITLIST) {
                 $this->bookings->update($bookingId, ['status' => Policy::CANCELLED]);
-                $this->queue('cancelled', $bookingId, ['refunded' => 0, 'waitlist' => true]);
+                $this->queue('cancelled', $bookingId, ['refunded' => 0, 'waitlist' => true, 'order' => $orderRefunded]);
                 return (object) ['booking' => $this->bookings->find($bookingId), 'refunded' => 0, 'promoted' => null];
             }
             if (!in_array($booking->status, Policy::HOLDS_SPOT, true)) {
@@ -107,7 +142,7 @@ final class BookingService
             if ($credits > 0) {
                 $this->ledger->add((int) $booking->user_id, $credits, 'refund', $bookingId, $this->label($session));
             }
-            $this->queue('cancelled', $bookingId, ['refunded' => $credits, 'waitlist' => false, 'late' => !$refund]);
+            $this->queue('cancelled', $bookingId, ['refunded' => $credits, 'waitlist' => false, 'late' => !$refund, 'order' => $orderRefunded]);
             $promoted = $this->promoteNext($session);
             return (object) ['booking' => $this->bookings->find($bookingId), 'refunded' => $credits, 'promoted' => $promoted];
         });
@@ -122,7 +157,7 @@ final class BookingService
         if (!$booking || !$session || !in_array($booking->status, [Policy::BOOKED, Policy::WAITLIST], true) || Policy::utc($session->starts_at) <= $this->now()) {
             return false;
         }
-        $this->cancel((int) $booking->id, $userId, true, true);
+        $this->cancel((int) $booking->id, $userId, true, true, true);
         return true;
     }
 

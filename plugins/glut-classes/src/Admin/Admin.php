@@ -38,15 +38,64 @@ final class Admin
     {
         add_action('admin_menu', [$this, 'menu']);
         add_action('admin_init', [$this, 'settings']);
-        foreach (['glut_save_slot', 'glut_delete_slot', 'glut_generate', 'glut_attendance', 'glut_staff_cancel', 'glut_cancel_session', 'glut_adjust_credits'] as $action) {
+        foreach (['glut_save_slot', 'glut_delete_slot', 'glut_generate', 'glut_attendance', 'glut_staff_cancel', 'glut_cancel_session', 'glut_adjust_credits', 'glut_staff_book', 'glut_update_session'] as $action) {
             add_action('admin_post_' . $action, [$this, str_replace('glut_', 'handle_', $action)]);
         }
         add_action('admin_enqueue_scripts', [$this, 'styles']);
+        add_action('wp_dashboard_setup', [$this, 'dashboard'], 99);
+    }
+
+    public function dashboard(): void
+    {
+        if (current_user_can(self::CAP)) {
+            wp_add_dashboard_widget('glut_today', __('Today at Glut', 'glut-classes'), [$this, 'todayWidget'], null, null, 'normal', 'high');
+            global $wp_meta_boxes;
+            $high = $wp_meta_boxes['dashboard']['normal']['high'] ?? [];
+            $wp_meta_boxes['dashboard']['normal']['high'] = ['glut_today' => $high['glut_today']] + $high;
+        }
+        remove_action('welcome_panel', 'wp_welcome_panel');
+        foreach (['dashboard_quick_press' => 'side', 'dashboard_primary' => 'side', 'dashboard_activity' => 'normal', 'woocommerce_dashboard_recent_reviews' => 'normal'] as $box => $context) {
+            remove_meta_box($box, 'dashboard', $context);
+        }
+    }
+
+    public function todayWidget(): void
+    {
+        $zone = wp_timezone();
+        $start = new \DateTimeImmutable('today', $zone);
+        $utc = new \DateTimeZone('UTC');
+        $rows = $this->sessions->between(
+            $start->setTimezone($utc)->format('Y-m-d H:i:s'),
+            $start->modify('+1 day')->setTimezone($utc)->format('Y-m-d H:i:s'),
+            true
+        );
+        echo '<div class="glut-admin">';
+        if (!$rows) {
+            echo '<p>' . esc_html__('No sessions today.', 'glut-classes') . '</p>';
+        } else {
+            echo '<table class="widefat striped glut-today"><thead><tr><th scope="col">' . esc_html__('Time', 'glut-classes') . '</th><th scope="col">' . esc_html__('Class', 'glut-classes') . '</th><th scope="col">' . esc_html__('Booked', 'glut-classes') . '</th></tr></thead><tbody>';
+            $now = current_time('mysql', true);
+            foreach ($rows as $row) {
+                $s = $this->presenter->session($row);
+                $state = $row->status !== 'scheduled' ? __('cancelled', 'glut-classes') : ($row->ends_at <= $now ? __('done', 'glut-classes') : ($row->starts_at <= $now ? __('running now', 'glut-classes') : ''));
+                printf(
+                    '<tr%1$s><td><a href="%2$s"><strong>%3$s</strong></a>%4$s</td><td>%5$s</td><td>%6$s</td></tr>',
+                    $row->starts_at <= $now && $row->ends_at > $now ? ' class="is-now"' : '',
+                    esc_url(add_query_arg(['page' => 'glut', 'session' => (int) $row->id], admin_url('admin.php'))),
+                    esc_html($s['time']),
+                    $state ? ' <span class="description">' . esc_html($state) . '</span>' : '',
+                    esc_html($s['class']),
+                    esc_html(sprintf(__('%1$d of %2$d, %3$d waiting', 'glut-classes'), $s['taken'], $s['capacity'], $s['waiting']))
+                );
+            }
+            echo '</tbody></table>';
+        }
+        printf('<p><a href="%s">%s</a></p></div>', esc_url(admin_url('admin.php?page=glut')), esc_html__('All sessions and rosters', 'glut-classes'));
     }
 
     public function styles(string $hook): void
     {
-        if (str_contains($hook, 'glut')) {
+        if (str_contains($hook, 'glut') || $hook === 'index.php') {
             wp_enqueue_style('glut-admin', GLUT_CLASSES_URL . 'assets/admin.css', [], GLUT_CLASSES_VERSION);
         }
     }
@@ -193,6 +242,9 @@ final class Admin
             wp_nonce_field('glut_staff_cancel_' . $bookingId);
             echo '</form>';
         }
+        if ($row->status === 'scheduled' && strtotime($row->starts_at . ' UTC') > time()) {
+            $this->deskForms($sessionId, $row, $s);
+        }
         if ($row->status === 'scheduled') {
             echo '<form method="post" action="' . esc_url(admin_url('admin-post.php')) . '" class="glut-danger">';
             wp_nonce_field('glut_cancel_session_' . $sessionId);
@@ -201,6 +253,44 @@ final class Admin
             echo '</form>';
         }
         echo '</div>';
+    }
+
+    private function deskForms(int $sessionId, object $row, array $s): void
+    {
+        $members = get_users(['role__in' => ['customer', 'subscriber'], 'orderby' => 'display_name', 'number' => 300, 'fields' => ['display_name', 'user_email']]);
+        echo '<div class="glut-desk">';
+        echo '<form method="post" action="' . esc_url(admin_url('admin-post.php')) . '" class="glut-desk__card">';
+        wp_nonce_field('glut_staff_book_' . $sessionId);
+        printf('<input type="hidden" name="action" value="glut_staff_book"><input type="hidden" name="session" value="%d">', $sessionId);
+        echo '<h2>' . esc_html__('Book someone in', 'glut-classes') . '</h2>';
+        echo '<p class="description">' . esc_html__('For a phone call or someone at the desk. Type their email; a new email makes a new account and sends them a login.', 'glut-classes') . '</p>';
+        echo '<p><label for="glut-desk-email">' . esc_html__('Email', 'glut-classes') . '</label><br><input type="email" id="glut-desk-email" name="email" class="regular-text" list="glut-members" required autocomplete="off"></p>';
+        echo '<datalist id="glut-members">';
+        foreach ($members as $member) {
+            printf('<option value="%s">%s</option>', esc_attr($member->user_email), esc_html($member->display_name));
+        }
+        echo '</datalist>';
+        echo '<p><label for="glut-desk-name">' . esc_html__('Name (only for someone new)', 'glut-classes') . '</label><br><input type="text" id="glut-desk-name" name="name" class="regular-text" autocomplete="off"></p>';
+        printf(
+            '<p><label><input type="checkbox" name="paid" value="1" checked> %s</label></p>',
+            esc_html(sprintf(_n('They paid at the desk (adds the %d credit this session costs if they are short)', 'They paid at the desk (adds the %d credits this session costs if they are short)', $s['credits'], 'glut-classes'), $s['credits']))
+        );
+        submit_button(__('Book them in', 'glut-classes'), 'primary', 'submit', false);
+        echo '</form>';
+        $hosts = get_posts(['post_type' => PostTypes::INSTRUCTOR, 'numberposts' => 100, 'orderby' => 'title', 'order' => 'ASC']);
+        echo '<form method="post" action="' . esc_url(admin_url('admin-post.php')) . '" class="glut-desk__card">';
+        wp_nonce_field('glut_update_session_' . $sessionId);
+        printf('<input type="hidden" name="action" value="glut_update_session"><input type="hidden" name="session" value="%d">', $sessionId);
+        echo '<h2>' . esc_html__('Change this session only', 'glut-classes') . '</h2>';
+        echo '<p class="description">' . esc_html__('A host off sick, or room for more people today. The weekly timetable stays as it is. Extra places go to the waitlist first.', 'glut-classes') . '</p>';
+        echo '<p><label for="glut-session-host">' . esc_html__('Host', 'glut-classes') . '</label><br><select id="glut-session-host" name="instructor_id"><option value="0">' . esc_html__('None', 'glut-classes') . '</option>';
+        foreach ($hosts as $host) {
+            printf('<option value="%d"%s>%s</option>', (int) $host->ID, selected((int) $row->instructor_id, $host->ID, false), esc_html($host->post_title));
+        }
+        echo '</select></p>';
+        printf('<p><label for="glut-session-cap">%s</label><br><input type="number" id="glut-session-cap" name="capacity" min="%d" max="200" value="%d" class="small-text" required></p>', esc_html__('Places', 'glut-classes'), max(1, (int) $s['taken']), (int) $row->capacity);
+        submit_button(__('Save this session', 'glut-classes'), 'secondary', 'submit', false);
+        echo '</form></div>';
     }
 
     public function timetablePage(): void
@@ -218,11 +308,12 @@ final class Admin
             echo '<th scope="col">' . esc_html($head) . '</th>';
         }
         echo '</tr></thead><tbody>';
+        $deleteForms = [];
         foreach ($this->slots->all() as $slot) {
             $edit = add_query_arg(['page' => 'glut-timetable', 'slot' => (int) $slot->id], admin_url('admin.php'));
-            $delete = wp_nonce_url(add_query_arg(['action' => 'glut_delete_slot', 'slot' => (int) $slot->id], admin_url('admin-post.php')), 'glut_delete_slot_' . $slot->id);
+            $deleteForms[] = (int) $slot->id;
             printf(
-                '<tr><td>%1$s</td><td>%2$s</td><td>%3$s</td><td>%4$s</td><td>%5$s</td><td>%6$s</td><td><a href="%7$s">%8$s</a> | <a class="button-link-delete" href="%9$s" onclick="return confirm(\'%10$s\');">%11$s</a></td></tr>',
+                '<tr><td>%1$s</td><td>%2$s</td><td>%3$s</td><td>%4$s</td><td>%5$s</td><td>%6$s</td><td><a href="%7$s">%8$s</a> | <button type="submit" class="button-link button-link-delete" form="glut-delete-slot-%9$d" onclick="return confirm(\'%10$s\');">%11$s</button></td></tr>',
                 esc_html($days[(int) $slot->weekday]),
                 esc_html(substr($slot->start_time, 0, 5)),
                 esc_html($this->presenter->title((int) $slot->class_id)),
@@ -231,12 +322,17 @@ final class Admin
                 esc_html($slot->active ? __('Yes', 'glut-classes') : __('Paused', 'glut-classes')),
                 esc_url($edit),
                 esc_html__('Edit', 'glut-classes'),
-                esc_url($delete),
+                (int) $slot->id,
                 esc_js(__('Delete this weekly slot? Sessions already created stay.', 'glut-classes')),
                 esc_html__('Delete', 'glut-classes')
             );
         }
         echo '</tbody></table>';
+        foreach ($deleteForms as $slotId) {
+            printf('<form id="glut-delete-slot-%1$d" method="post" action="%2$s" hidden><input type="hidden" name="action" value="glut_delete_slot"><input type="hidden" name="slot" value="%1$d">', $slotId, esc_url(admin_url('admin-post.php')));
+            wp_nonce_field('glut_delete_slot_' . $slotId);
+            echo '</form>';
+        }
         echo '<h2>' . esc_html($editing ? __('Edit slot', 'glut-classes') : __('Add a weekly slot', 'glut-classes')) . '</h2>';
         echo '<form method="post" action="' . esc_url(admin_url('admin-post.php')) . '"><input type="hidden" name="action" value="glut_save_slot">';
         wp_nonce_field('glut_save_slot');
@@ -355,7 +451,7 @@ final class Admin
     public function handle_delete_slot(): void
     {
         $this->guard();
-        $slotId = isset($_GET['slot']) ? absint($_GET['slot']) : 0;
+        $slotId = isset($_POST['slot']) ? absint($_POST['slot']) : 0;
         check_admin_referer('glut_delete_slot_' . $slotId);
         $this->slots->delete($slotId);
         $this->redirect('glut-timetable', 'deleted');
@@ -417,6 +513,57 @@ final class Admin
         }
     }
 
+    public function handle_staff_book(): void
+    {
+        $this->guard();
+        $sessionId = isset($_POST['session']) ? absint($_POST['session']) : 0;
+        check_admin_referer('glut_staff_book_' . $sessionId);
+        $email = isset($_POST['email']) ? sanitize_email(wp_unslash($_POST['email'])) : '';
+        $name = isset($_POST['name']) ? sanitize_text_field(wp_unslash($_POST['name'])) : '';
+        if (!is_email($email)) {
+            $this->redirect('glut', 'bad_email', ['session' => $sessionId]);
+        }
+        $user = get_user_by('email', $email);
+        $created = false;
+        if (!$user) {
+            $userId = function_exists('wc_create_new_customer')
+                ? wc_create_new_customer($email, '', '', ['first_name' => $name, 'display_name' => $name ?: $email])
+                : wp_insert_user(['user_login' => $email, 'user_email' => $email, 'user_pass' => wp_generate_password(), 'display_name' => $name ?: $email, 'role' => 'subscriber']);
+            if (is_wp_error($userId)) {
+                $this->redirect('glut', 'bad_email', ['session' => $sessionId]);
+            }
+            if ($name) {
+                wp_update_user(['ID' => $userId, 'display_name' => $name]);
+            }
+            $user = get_userdata($userId);
+            $created = true;
+        }
+        try {
+            $booking = $this->service->bookAtDesk((int) $user->ID, $sessionId, !empty($_POST['paid']));
+            $code = $booking->status === Policy::WAITLIST ? 'desk_waitlist' : ($created ? 'desk_new' : 'desk_booked');
+        } catch (BookingError $error) {
+            $code = 'desk_' . $error->reason;
+        }
+        $this->redirect('glut', $code, ['session' => $sessionId]);
+    }
+
+    public function handle_update_session(): void
+    {
+        $this->guard();
+        $sessionId = isset($_POST['session']) ? absint($_POST['session']) : 0;
+        check_admin_referer('glut_update_session_' . $sessionId);
+        $instructorId = isset($_POST['instructor_id']) ? absint($_POST['instructor_id']) : 0;
+        if ($instructorId && get_post_type($instructorId) !== PostTypes::INSTRUCTOR) {
+            $instructorId = 0;
+        }
+        try {
+            $count = $this->service->updateSession($sessionId, isset($_POST['capacity']) ? absint($_POST['capacity']) : 0, $instructorId);
+            $this->redirect('glut', 'session_saved', ['session' => $sessionId, 'count' => $count]);
+        } catch (BookingError $error) {
+            $this->redirect('glut', $error->reason === 'over_capacity' ? 'over_capacity' : 'invalid', ['session' => $sessionId]);
+        }
+    }
+
     public function handle_adjust_credits(): void
     {
         $this->guard();
@@ -458,9 +605,21 @@ final class Admin
             'session_cancelled' => sprintf(_n('Session cancelled. %d person was emailed.', 'Session cancelled. %d people were emailed.', $count, 'glut-classes'), $count),
             'adjusted' => __('Credits adjusted.', 'glut-classes'),
             'invalid' => __('That did not work. Check the values and try again.', 'glut-classes'),
+            'desk_booked' => __('Booked in and emailed.', 'glut-classes'),
+            'desk_new' => __('New account made, booked in and emailed, with a link to set a password.', 'glut-classes'),
+            'desk_waitlist' => __('The session is full, so they are on the waitlist. Nothing was charged.', 'glut-classes'),
+            'desk_no_credits' => __('Not booked: they have no credits or membership. Tick "They paid at the desk" if they paid, or sell them a pass.', 'glut-classes'),
+            'desk_duplicate' => __('They already have a place or a waitlist spot in this session.', 'glut-classes'),
+            'desk_closed' => __('This session has started or was cancelled, so it cannot be booked.', 'glut-classes'),
+            'bad_email' => __('That email does not look right. Check it and try again.', 'glut-classes'),
+            'session_saved' => $count
+                ? sprintf(_n('Session saved. %d person moved up from the waitlist and was emailed.', 'Session saved. %d people moved up from the waitlist and were emailed.', $count, 'glut-classes'), $count)
+                : __('Session saved.', 'glut-classes'),
+            'over_capacity' => __('Not saved: more people are booked than that. Cancel bookings first.', 'glut-classes'),
         ];
+        $errors = ['invalid', 'desk_no_credits', 'desk_duplicate', 'desk_closed', 'bad_email', 'over_capacity'];
         if (isset($messages[$code])) {
-            printf('<div class="notice notice-%s is-dismissible"><p>%s</p></div>', $code === 'invalid' ? 'error' : 'success', esc_html($messages[$code]));
+            printf('<div class="notice notice-%s is-dismissible"><p>%s</p></div>', in_array($code, $errors, true) ? 'error' : ($code === 'desk_waitlist' ? 'warning' : 'success'), esc_html($messages[$code]));
         }
     }
 

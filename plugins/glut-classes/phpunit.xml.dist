@@ -22,5 +22,8 @@
         <testsuite name="commerce">
             <file>tests/CommerceTest.php</file>
         </testsuite>
+        <testsuite name="desk">
+            <file>tests/DeskTest.php</file>
+        </testsuite>
     </testsuites>
 </phpunit>

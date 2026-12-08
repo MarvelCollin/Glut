@@ -54,6 +54,12 @@ final class Sessions
         $wpdb->update($this->table, ['status' => $status], ['id' => $id], ['%s'], ['%d']);
     }
 
+    public function update(int $id, array $fields): void
+    {
+        global $wpdb;
+        $wpdb->update($this->table, $fields, ['id' => $id], $this->formats($fields), ['%d']);
+    }
+
     public function between(string $fromUtc, string $toUtc, bool $includeCancelled = false): array
     {
         global $wpdb;
