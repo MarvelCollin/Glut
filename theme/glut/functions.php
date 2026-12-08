@@ -2,7 +2,7 @@
 
 defined('ABSPATH') || exit;
 
-define('GLUT_THEME_VERSION', '1.3.8');
+define('GLUT_THEME_VERSION', '1.4.1');
 
 add_action('after_setup_theme', function () {
     load_theme_textdomain('glut', get_template_directory() . '/languages');

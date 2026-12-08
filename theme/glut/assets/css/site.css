@@ -276,6 +276,14 @@ html:not(.js) .glut-tt__day + .glut-tt__day { margin-top: 48px; }
 .page-head__title { font: 400 var(--step-head)/.88 var(--display); text-transform: uppercase; letter-spacing: -.01em; max-width: 12ch; }
 .page-head__lead { font-size: var(--step-lead); line-height: 1.35; max-width: 34ch; margin: 0; }
 .page-body { padding-block: clamp(64px, 8vw, 140px); }
+.page-head__kicker { margin: 0 0 12px; font-size: var(--step-small); letter-spacing: .14em; text-transform: uppercase; color: var(--muted-on-dark); }
+.lost { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.lost__link { display: grid; gap: 14px; align-content: space-between; min-height: 220px; padding: clamp(20px, 2.4vw, 32px); background: var(--linen-2); text-decoration: none; transition: background-color .3s var(--ease), color .3s var(--ease); }
+.lost__item:first-child .lost__link { background: var(--soot); color: var(--cream); }
+.lost__link:hover, .lost__link:focus-visible { background: var(--ember); color: var(--soot); }
+.lost__label { font: 400 clamp(2rem, 1.4rem + 1.6vw, 3rem)/.95 var(--display); text-transform: uppercase; }
+.lost__label::after { content: " \2197"; font: 400 .6em/1 var(--text); }
+.lost__text { max-width: 26ch; }
 .prose > * { max-width: 72ch; }
 .prose > .glut-tt, .prose > .glut-member, .prose > .glut-plans, .prose > .woocommerce, .prose > .wp-block-columns, .prose > .credits-list, .prose > .faq { max-width: none; }
 .prose h2 { font: 400 clamp(2.25rem, 1.5rem + 2.4vw, 4rem)/.95 var(--display); text-transform: uppercase; margin: 1.6em 0 .5em; }
@@ -406,6 +414,8 @@ input[type="submit"]:hover, .woocommerce .button:hover { background: var(--ember
   .footer__grid { grid-template-columns: 1fr; }
   .page-head__inner { grid-template-columns: 1fr; }
   .class-detail { grid-template-columns: 1fr; }
+  .lost { grid-template-columns: 1fr 1fr; }
+  .lost__link { min-height: 170px; }
   .round { height: 260svh; }
   .round__flyer { width: calc(2.2 * 64vw); }
   .hero__media img { object-position: 70% 50%; }
@@ -419,6 +429,8 @@ input[type="submit"]:hover, .woocommerce .button:hover { background: var(--ember
 }
 
 @media (max-width: 560px) {
+  .lost { grid-template-columns: 1fr; }
+  .lost__link { min-height: 0; }
   .glut-tt__row { grid-template-columns: 1fr auto; gap: 8px 12px; padding: 16px; }
   .glut-tt__time { grid-column: 1; grid-row: 1; display: flex; gap: 12px; align-items: baseline; }
   .glut-tt__time time { font-size: 2rem; }
