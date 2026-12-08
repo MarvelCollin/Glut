@@ -46,6 +46,18 @@ final class RestApiTest extends TestCase
         $this->assertSame(Policy::BOOKED, Plugin::instance()->bookings()->find((int) $booking->id)->status);
     }
 
+    public function test_the_public_timetable_is_cached_briefly_for_guests_and_never_for_members(): void
+    {
+        $guest = $this->call('GET', '/sessions');
+        $this->assertSame(200, $guest->get_status());
+        $this->assertSame('public, max-age=30', $guest->get_headers()['Cache-Control']);
+        $this->assertSame('Cookie', $guest->get_headers()['Vary']);
+        wp_set_current_user($this->member());
+        $member = $this->call('GET', '/sessions');
+        $this->assertSame('no-store', $member->get_headers()['Cache-Control']);
+        $this->assertSame('Cookie', $member->get_headers()['Vary']);
+    }
+
     public function test_impossible_calendar_dates_are_rejected_with_400(): void
     {
         foreach (['2026-13-45', '2026-02-30', '2026-1-5', 'today', "2026-12-08'"] as $from) {

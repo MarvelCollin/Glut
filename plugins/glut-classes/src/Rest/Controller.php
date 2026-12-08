@@ -91,6 +91,7 @@ final class Controller
             'days' => $this->timetable->days((string) $request['from'], (int) $request['days'], get_current_user_id(), (int) $request['class']),
         ]);
         $response->header('Cache-Control', is_user_logged_in() ? 'no-store' : 'public, max-age=30');
+        $response->header('Vary', 'Cookie');
         return $response;
     }
 
