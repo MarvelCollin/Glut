@@ -49,15 +49,15 @@ $fly = ['smoke-stove', 'steam-leil', 'ladle-bucket', 'bucket-vihta', 'ice-lake',
         </div>
         <ol class="round__phases">
             <li class="round__phase" data-phase>
-                <p class="round__figure">12 <span><?php esc_html_e('min', 'glut'); ?></span></p>
+                <p class="round__figure">12<span> <?php esc_html_e('min', 'glut'); ?></span></p>
                 <p class="round__label"><?php esc_html_e('On the top bench at ninety degrees while the stove takes the water.', 'glut'); ?></p>
             </li>
             <li class="round__phase" data-phase>
-                <p class="round__figure">1 <span><?php esc_html_e('min', 'glut'); ?></span></p>
+                <p class="round__figure">1<span> <?php esc_html_e('min', 'glut'); ?></span></p>
                 <p class="round__label"><?php esc_html_e('Down the ladder into the four-degree plunge. Slow breaths, shoulders under.', 'glut'); ?></p>
             </li>
             <li class="round__phase" data-phase>
-                <p class="round__figure">20 <span><?php esc_html_e('min', 'glut'); ?></span></p>
+                <p class="round__figure">20<span> <?php esc_html_e('min', 'glut'); ?></span></p>
                 <p class="round__label"><?php esc_html_e('On the jetty, wrapped up, watching the ferries go by.', 'glut'); ?></p>
             </li>
         </ol>
