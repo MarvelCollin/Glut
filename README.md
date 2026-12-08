@@ -53,14 +53,14 @@ A membership and class booking site for a small sauna house, built on WordPress 
 
 ### Performance and SEO
 
-- Lighthouse 13.7 in a fresh headless Chrome, 8 December 2026, against the local Docker stack:
+- Lighthouse 13.7 in a fresh headless Chrome, 9 December 2026, against the local Docker stack:
 
   | Page | Performance | Accessibility | Best practices | SEO | LCP | TBT | CLS |
   | --- | --- | --- | --- | --- | --- | --- | --- |
-  | Home, mobile | 99 | 100 | 100 | 100 | 0.9 s | 110 ms | 0 |
+  | Home, mobile | 98 | 100 | 100 | 100 | 1.0 s | 140 ms | 0 |
   | Home, desktop | 100 | 100 | 100 | 100 | 0.3 s | 0 ms | 0 |
-  | Timetable, mobile | 93 | 100 | 100 | 100 | 3.1 s | 0 ms | 0 |
-  | Timetable, desktop | 100 | 100 | 100 | 100 | 0.7 s | 0 ms | 0 |
+  | Timetable, mobile | 93 | 100 | 100 | 100 | 3.1 s | 10 ms | 0 |
+  | Timetable, desktop | 100 | 100 | 100 | 100 | 0.6 s | 0 ms | 0 |
 
 - Page cache (Cache Enabler) with the timetable, member, cart, checkout and account pages excluded; cached pages refresh their place counts from the API on load.
 - WebP images, self-hosted fonts with preload, emoji and unused WooCommerce assets removed outside the shop pages, Apache compression and long cache headers.
@@ -96,7 +96,7 @@ A membership and class booking site for a small sauna house, built on WordPress 
 | ![Checkout with pay at the front desk](docs/demo/shots/07-checkout.webp) Checkout, pay at the front desk | ![404 page](docs/demo/shots/08-404.webp) 404 with four ways back in |
 | ![Four phone screens at 390 px](docs/demo/shots/09-phone-390.webp) Phone, 390 px: home, round scene, timetable, member area | ![Booking email](docs/demo/shots/10-email-booked.webp) Booking email |
 | ![Admin roster with attendance and the walk-in desk](docs/demo/shots/11-admin-roster.webp) Roster: attendance, walk-in desk, one-off changes | ![Today at Glut and member balances](docs/demo/shots/12-admin-today-members.webp) Today at Glut and member balances |
-| ![Lighthouse scores](docs/demo/shots/13-lighthouse.png) Lighthouse, fresh headless run | ![Event and Offer JSON-LD with validator result](docs/demo/shots/14-schema.png) Event and Offer JSON-LD, validated |
+| ![Lighthouse scores](docs/demo/shots/13-lighthouse.png) Lighthouse, home page on mobile, fresh headless run | ![Event and Offer JSON-LD with validator result](docs/demo/shots/14-schema.png) Event and Offer JSON-LD, validated |
 | ![SEO meta tags and sitemap](docs/demo/shots/15-seo-sitemap.png) Meta tags and sitemap | ![PHPUnit run and security headers](docs/demo/shots/16-tests-headers.png) PHPUnit run and security headers |
 
 ## Stack
