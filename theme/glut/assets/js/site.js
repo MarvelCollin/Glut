@@ -166,6 +166,17 @@
         ],
       }, at);
     });
+    let held = null;
+    window.addEventListener('resize', () => { if (held === null && tl.scrollTrigger.isActive) held = tl.scrollTrigger.progress; });
+    ScrollTrigger.addEventListener('refresh', () => {
+      if (held === null) return;
+      const st = tl.scrollTrigger;
+      const y = st.start + held * (st.end - st.start);
+      held = null;
+      if (Math.abs(y - window.scrollY) < 2) return;
+      if (window.glutLenis) window.glutLenis.scrollTo(y, { immediate: true, force: true });
+      else window.scrollTo(0, y);
+    });
     phases.forEach((phase, i) => {
       const start = i / phases.length;
       if (i > 0) tl.fromTo(phase, { autoAlpha: 0, y: 40 }, { autoAlpha: 1, y: 0, duration: 0.06 }, start);
