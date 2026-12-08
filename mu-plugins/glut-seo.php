@@ -212,3 +212,17 @@ function glut_seo_passes(string $image): array
     }
     return $items;
 }
+
+add_filter('wp_sitemaps_posts_query_args', function (array $args, string $postType) {
+    if ($postType !== 'page') {
+        return $args;
+    }
+    $private = array_filter(array_map(fn(string $slug) => (int) get_page_by_path($slug)?->ID, ['members']));
+    if (function_exists('wc_get_page_id')) {
+        foreach (['cart', 'checkout', 'myaccount'] as $page) {
+            $private[] = wc_get_page_id($page);
+        }
+    }
+    $args['post__not_in'] = array_merge($args['post__not_in'] ?? [], array_values(array_filter($private, fn(int $id) => $id > 0)));
+    return $args;
+}, 10, 2);
