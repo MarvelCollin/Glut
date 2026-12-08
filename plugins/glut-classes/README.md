@@ -17,7 +17,7 @@ Requires WordPress 6.5+, PHP 8.1+ and InnoDB (bookings run in transactions with 
 
 ## WooCommerce
 
-Two fields on the General tab of a product: **Class credits** and **Membership days**. Credits and days are granted when an order reaches *processing* or *completed* (once per order) and taken back when it is *refunded* or *cancelled*. A cart with a pass requires an account, and the checkout drops the address fields that a virtual pass does not need. Any WooCommerce gateway works: the demo uses Cash on delivery renamed "Pay at the front desk", with Stripe and PayPal installed and waiting for keys. HPOS compatible.
+Two fields on the General tab of a product: **Class credits** and **Membership days**. Credits and days are granted when an order reaches *processing* or *completed* (once per order) and taken back when it is *refunded* or *cancelled*. A session that the order booked is cancelled first (if it has not started), so the place goes to the waitlist and the balance does not go below zero. A cart with a pass requires an account, and the checkout drops the address fields that a virtual pass does not need. Any WooCommerce gateway works: the demo uses Cash on delivery renamed "Pay at the front desk", with Stripe and PayPal installed and waiting for keys. HPOS compatible.
 
 ## Shortcodes and block
 
@@ -35,7 +35,7 @@ Every form posts to `admin-post.php` with a nonce, so booking works without Java
 
 | Method and route | Who | What |
 | --- | --- | --- |
-| `GET /sessions?from=YYYY-MM-DD&days=7&class=0` | anyone | Sessions with places left, waitlist length and, for a logged-in member, their own status. |
+| `GET /sessions?from=YYYY-MM-DD&days=7&class=0` | anyone | Sessions with places left, waitlist length and, for a logged-in member, their own status. `from` must be a real date and `days` 1 to 14, otherwise 400. Guests get `public, max-age=30`, members `no-store`, both `Vary: Cookie`. |
 | `POST /sessions/{id}/book` | logged in | Books, or joins the waitlist when full. |
 | `POST /bookings/{id}/cancel` | the booking's owner | Cancels and refunds when in time. |
 | `GET /me` | logged in | Credits, membership and upcoming bookings. |
@@ -75,4 +75,9 @@ Namespace `Glut\Classes`, one class per file under `src/`, a small service conta
 sh scripts/test.sh
 ```
 
-PHPUnit 11 runs inside the WordPress container against the real database: 5 tests of the policy rules and 16 of the booking flow (credits taken and returned, refusal without credits, membership booking, waitlist without charge, no double booking, cancel before and after the cutoff, promotion of the first waitlister, skipping a waitlister without credits, started sessions closed, no cancelling someone else's booking, rebooking, cancelling a session, one reminder per booking, order credits granted once and revoked on refund, membership extension). Each test creates its own fixtures and removes them.
+PHPUnit 11 runs inside the WordPress container against the real database, 48 tests in four suites. Each test creates its own users, sessions and orders and removes them.
+
+- **Policy** (5): the cutoff, cancel windows, entitlement order, capacity, closing at the start.
+- **Booking rules** (31): credits taken and returned, refusal without credits, membership booking, an expired membership falling back to credits, waitlist without charge, leaving the waitlist, no double booking, cancel before and after the cutoff, cancelling twice, a late cancel still promoting, no promotion after the start, promotion charging credits or using a membership, skipping and emailing a waitlister without credits, someone else's booking answered as not found, rebooking, cancelling a session once only, one reminder per booking, order credits granted once and revoked, membership extension, paying for a session at checkout, impossible timetable dates.
+- **REST** (8, through `rest_do_request`): 401 for guests on book, cancel and `/me`, the same 404 for someone else's booking and a missing one, 400 for impossible dates and out-of-range `days`, `class` and ids, `Cache-Control` and `Vary` on the public timetable, `no-store` on member responses, `/me` limited to the caller.
+- **Commerce** (4): a refunded or cancelled session order frees the place (promoting the waitlist) before taking the credits back, and a crafted add-to-cart link only carries an open, future session on the single-session product.
