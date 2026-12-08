@@ -86,8 +86,14 @@ add_filter('wp_robots', function (array $robots) {
 });
 
 add_filter('robots_txt', function (string $output) {
-    return $output . "Disallow: /cart/\nDisallow: /checkout/\nDisallow: /account/\nDisallow: /members/\nSitemap: " . home_url('/wp-sitemap.xml') . "\n";
-}, 10, 1);
+    $private = "Disallow: /cart/\nDisallow: /checkout/\nDisallow: /account/\nDisallow: /members/\n";
+    $group = strpos($output, "User-agent: *\n");
+    if ($group === false) {
+        return "User-agent: *\n" . $private . "\n" . $output;
+    }
+    $end = strpos($output, "\n\n", $group);
+    return $end === false ? $output . $private : substr($output, 0, $end + 1) . $private . substr($output, $end + 1);
+}, 99, 1);
 
 add_filter('wp_sitemaps_post_types', function (array $types) {
     unset($types['product']);
