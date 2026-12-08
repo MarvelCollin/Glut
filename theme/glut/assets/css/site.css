@@ -432,6 +432,6 @@ input[type="submit"]:hover, .woocommerce .button:hover { background: var(--ember
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; }
+  *, *::before, *::after { transition: none !important; animation: none !important; }
   .round { height: auto; }
 }
