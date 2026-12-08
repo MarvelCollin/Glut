@@ -1,0 +1,34 @@
+
+Runtime:       PHP 8.3.37
+Configuration: /var/www/html/wp-content/plugins/glut-classes/phpunit.xml.dist
+
+.....................                                             21 / 21 (100%)
+
+Time: 00:09.974, Memory: 122.52 MB
+
+Booking Rules
+ ✔ Booking takes the session credits and holds a place
+ ✔ Booking without enough credits is refused and nothing is taken
+ ✔ Member with membership books without spending credits
+ ✔ Full session puts the next member on the waitlist without charging
+ ✔ The same member cannot book one session twice
+ ✔ Cancelling before the cutoff returns the credits
+ ✔ Cancelling after the cutoff keeps the credit and marks a late cancel
+ ✔ A cancellation promotes the first waitlisted member and charges them
+ ✔ Promotion skips a waitlisted member who has no credits left
+ ✔ A session that has started cannot be booked
+ ✔ A member cannot cancel someone elses booking
+ ✔ Booking again after cancelling reuses the place and charges again
+ ✔ Cancelling a session refunds and emails everyone booked
+ ✔ Reminder goes out once for a session inside the window
+ ✔ A paid order adds credits once and a refund takes them back
+ ✔ A membership order extends from the current end date
+
+Policy
+ ✔ Free cancellation ends exactly at the cutoff
+ ✔ Booked place can be cancelled until the start but not after
+ ✔ Entitlement prefers membership then credits
+ ✔ Capacity counts the last place
+ ✔ Sessions close for booking at the start or when cancelled
+
+OK (21 tests, 61 assertions)

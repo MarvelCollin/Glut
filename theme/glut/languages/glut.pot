@@ -1,0 +1,345 @@
+# Copyright (C) 2026 Marvel Collin
+# This file is distributed under the GNU General Public License v2 or later.
+msgid ""
+msgstr ""
+"Content-Transfer-Encoding: 8bit\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"MIME-Version: 1.0\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"POT-Creation-Date: 2026-12-08T06:17:39+00:00\n"
+"Project-Id-Version: Glut 1.0.0\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/theme/glut\n"
+"X-Domain: glut\n"
+"X-Generator: WP-CLI 3.0.1\n"
+
+#. Theme Name of the theme
+#: style.css:2
+msgid "Glut"
+msgstr ""
+
+#. Theme URI of the theme
+#: style.css:3
+msgid "http://localhost:8097"
+msgstr ""
+
+#. Description of the theme
+#: style.css:5
+msgid "Classic theme for Glut Sauna & Kaltbad, built around the Glut Classes plugin. GSAP, ScrollTrigger and Lenis are vendored in assets/vendor."
+msgstr ""
+
+#. Author of the theme
+#: style.css:4
+msgid "Marvel Collin"
+msgstr ""
+
+#: 404.php:7
+msgid "This room is cold"
+msgstr ""
+
+#: 404.php:8
+msgid "The page you asked for is not here. The timetable is."
+msgstr ""
+
+#: 404.php:9
+msgid "Open the timetable"
+msgstr ""
+
+#: footer.php:11
+msgid "Glut Sauna & Kaltbad"
+msgstr ""
+
+#: footer.php:12
+#: front-page.php:178
+msgid "Grosse Elbstrasse 212"
+msgstr ""
+
+#: footer.php:12
+#: front-page.php:178
+msgid "22767 Hamburg-Altona"
+msgstr ""
+
+#: footer.php:16
+msgid "Open"
+msgstr ""
+
+#: footer.php:18
+msgid "Monday to Friday"
+msgstr ""
+
+#: footer.php:19
+msgid "Saturday and Sunday"
+msgstr ""
+
+#: footer.php:22
+#: functions.php:16
+msgid "Footer"
+msgstr ""
+
+#: footer.php:27
+msgid "Picture credits"
+msgstr ""
+
+#: footer.php:31
+#, php-format
+msgid "© %s Glut Sauna & Kaltbad, a fictional business made for a portfolio demo."
+msgstr ""
+
+#: front-page.php:11
+msgid "Water poured on hot sauna stones, steam rising"
+msgstr ""
+
+#: front-page.php:15
+msgid "Glut:"
+msgstr ""
+
+#: front-page.php:15
+msgid "Wood-fired sauna on the Elbe"
+msgstr ""
+
+#: front-page.php:16
+msgid "Aufguss rituals, plunge courses and silent evenings in Hamburg-Altona, booked by the session."
+msgstr ""
+
+#: front-page.php:17
+msgid "This week's timetable"
+msgstr ""
+
+#: front-page.php:29
+msgid "Heat. Plunge. Rest. Again."
+msgstr ""
+
+#: front-page.php:30
+msgid "Ninety degrees on the top bench, four in the plunge, twenty minutes on the jetty. Three rounds and the week falls off you."
+msgstr ""
+
+#: front-page.php:37
+msgid "One round, forty minutes"
+msgstr ""
+
+#: front-page.php:54
+msgid "Twelve minutes on the top bench while the stove takes the water."
+msgstr ""
+
+#: front-page.php:58
+msgid "Down the ladder into the plunge. One slow minute, shoulders under."
+msgstr ""
+
+#: front-page.php:62
+msgid "Twenty minutes on the jetty, wrapped up, watching the ferries."
+msgstr ""
+
+#: front-page.php:71
+msgid "Three temperatures"
+msgstr ""
+
+#: front-page.php:76
+msgid "Ofenraum"
+msgstr ""
+
+#: front-page.php:77
+msgid "A Finnish wood stove under 300 kilos of peridotite, three benches of aspen, fourteen places. The fire is lit at six every morning."
+msgstr ""
+
+#: front-page.php:81
+msgid "Kaltbecken"
+msgstr ""
+
+#: front-page.php:82
+msgid "A chilled plunge for four, kept at four degrees. From December to February the jetty ladder goes straight into the Elbe."
+msgstr ""
+
+#: front-page.php:86
+msgid "Ruhehaus"
+msgstr ""
+
+#: front-page.php:87
+msgid "Wool blankets, low chairs and a long window onto the river and the cranes of Waltershof."
+msgstr ""
+
+#: front-page.php:93
+msgid "The Elbe at Altona"
+msgstr ""
+
+#: front-page.php:97
+msgid "Ferry 62"
+msgstr ""
+
+#: front-page.php:97
+msgid "Six minutes from the jetty"
+msgstr ""
+
+#: front-page.php:103
+msgid "This week at Glut"
+msgstr ""
+
+#: front-page.php:112
+msgid "The classes"
+msgstr ""
+
+#: front-page.php:123
+msgid "Read"
+msgstr ""
+
+#: front-page.php:129
+#, php-format
+msgid "%1$d min, up to %2$d people, %3$s"
+msgstr ""
+
+#: front-page.php:129
+#: single-glut_class.php:18
+msgid "1 credit"
+msgstr ""
+
+#: front-page.php:129
+#: single-glut_class.php:18
+#, php-format
+msgid "%d credits"
+msgstr ""
+
+#: front-page.php:132
+#, php-format
+msgid "Led by %s"
+msgstr ""
+
+#: front-page.php:143
+#: functions.php:83
+msgid "Passes"
+msgstr ""
+
+#: front-page.php:144
+msgid "Credits do not expire. A booking takes one or two credits, shown on every session. Cancel up to six hours before and the credit comes back."
+msgstr ""
+
+#: front-page.php:145
+msgid "The month pass books without credits for thirty days. We email you five days before it ends; nothing renews without you."
+msgstr ""
+
+#: front-page.php:155
+msgid "The hosts"
+msgstr ""
+
+#: front-page.php:156
+msgid "Four people run Glut. They light the stove, pour the infusions, keep the plunge at four degrees and know most regulars by their towel."
+msgstr ""
+
+#: front-page.php:160
+msgid "Tying sauna whisks from fresh birch, Finland, 1962."
+msgstr ""
+
+#: front-page.php:163
+msgid "Aufguss master, pours the evening rituals"
+msgstr ""
+
+#: front-page.php:164
+msgid "Cold water coach, came over from Scheveningen"
+msgstr ""
+
+#: front-page.php:165
+msgid "Breathwork, mornings and the Sunday class"
+msgstr ""
+
+#: front-page.php:166
+msgid "Birch whisks and the stove, every day at six"
+msgstr ""
+
+#: front-page.php:177
+msgid "Find the jetty"
+msgstr ""
+
+#: front-page.php:180
+msgid "Mon to Fri"
+msgstr ""
+
+#: front-page.php:181
+msgid "Sat and Sun"
+msgstr ""
+
+#: front-page.php:183
+msgid "Ferry 62 to Dockland, then six minutes along the water. S-Bahn Königstrasse is twelve minutes on foot."
+msgstr ""
+
+#: front-page.php:184
+msgid "Questions before you come"
+msgstr ""
+
+#: functions.php:15
+msgid "Header"
+msgstr ""
+
+#: functions.php:82
+msgid "Timetable"
+msgstr ""
+
+#: functions.php:84
+msgid "Visit"
+msgstr ""
+
+#: functions.php:85
+msgid "Your bookings"
+msgstr ""
+
+#: functions.php:85
+msgid "Log in"
+msgstr ""
+
+#: header.php:12
+msgid "Skip to content"
+msgstr ""
+
+#: header.php:15
+msgid "Glut Sauna & Kaltbad, home"
+msgstr ""
+
+#: header.php:17
+#: header.php:28
+msgid "Main"
+msgstr ""
+
+#: header.php:24
+msgid "Book a place"
+msgstr ""
+
+#: header.php:25
+msgid "Menu"
+msgstr ""
+
+#: header.php:30
+msgid "Home"
+msgstr ""
+
+#: header.php:36
+msgid "Grosse Elbstrasse 212, 22767 Hamburg. Open daily from 7:00, weekends from 9:00."
+msgstr ""
+
+#: index.php:7
+msgid "Journal"
+msgstr ""
+
+#: index.php:21
+msgid "Nothing here yet."
+msgstr ""
+
+#: page-credits.php:20
+#, php-format
+msgid "By %s"
+msgstr ""
+
+#: page-credits.php:20
+msgid "source on Wikimedia Commons"
+msgstr ""
+
+#: single-glut_class.php:18
+#, php-format
+msgid "%1$d minutes, up to %2$d people, %3$s."
+msgstr ""
+
+#: single-glut_class.php:18
+#, php-format
+msgid "Led by %s."
+msgstr ""
+
+#: single-glut_class.php:27
+msgid "Next sessions"
+msgstr ""

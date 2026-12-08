@@ -1,0 +1,1019 @@
+# Copyright (C) 2026 Marvel Collin
+# This file is distributed under the GPL-2.0-or-later.
+msgid ""
+msgstr ""
+"Content-Transfer-Encoding: 8bit\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"MIME-Version: 1.0\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"POT-Creation-Date: 2026-12-08T06:17:27+00:00\n"
+"Project-Id-Version: Glut Classes 1.0.0\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/glut-classes\n"
+"X-Domain: glut-classes\n"
+"X-Generator: WP-CLI 3.0.1\n"
+
+#. Plugin Name of the plugin
+#: glut-classes.php:3
+msgid "Glut Classes"
+msgstr ""
+
+#. Description of the plugin
+#: glut-classes.php:4
+msgid "Weekly class timetable, bookings with waitlist and cancellation cutoff, class packs and memberships sold through WooCommerce, member area, attendance and reminder emails."
+msgstr ""
+
+#. Author of the plugin
+#: glut-classes.php:8
+msgid "Marvel Collin"
+msgstr ""
+
+#: src/Admin/Admin.php:56
+msgid "Glut classes"
+msgstr ""
+
+#: src/Admin/Admin.php:56
+msgid "Classes"
+msgstr ""
+
+#: src/Admin/Admin.php:57
+#: src/Admin/Admin.php:80
+msgid "Sessions and attendance"
+msgstr ""
+
+#: src/Admin/Admin.php:57
+msgid "Sessions"
+msgstr ""
+
+#: src/Admin/Admin.php:58
+#: src/Admin/Admin.php:186
+msgid "Weekly timetable"
+msgstr ""
+
+#: src/Admin/Admin.php:59
+#: src/Admin/Admin.php:255
+msgid "Members"
+msgstr ""
+
+#: src/Admin/Admin.php:60
+#: src/Content/PostTypes.php:78
+msgid "Rooms"
+msgstr ""
+
+#: src/Admin/Admin.php:61
+#: src/Admin/Admin.php:296
+msgid "Booking settings"
+msgstr ""
+
+#: src/Admin/Admin.php:61
+msgid "Settings"
+msgstr ""
+
+#: src/Admin/Admin.php:82
+msgid "Yesterday and the next 14 days. Open a session to see who is booked, mark attendance or cancel."
+msgstr ""
+
+#: src/Admin/Admin.php:84
+msgid "When"
+msgstr ""
+
+#: src/Admin/Admin.php:84
+#: src/Admin/Admin.php:190
+#: src/Admin/Admin.php:220
+msgid "Class"
+msgstr ""
+
+#: src/Admin/Admin.php:84
+#: src/Admin/Admin.php:190
+#: src/Admin/Admin.php:225
+#: src/Content/PostTypes.php:64
+msgid "Host"
+msgstr ""
+
+#: src/Admin/Admin.php:84
+#: src/Content/PostTypes.php:79
+msgid "Room"
+msgstr ""
+
+#: src/Admin/Admin.php:84
+#: src/Front/Shortcodes.php:46
+#: src/Front/Shortcodes.php:178
+#: src/Service/Presenter.php:67
+msgid "Booked"
+msgstr ""
+
+#: src/Admin/Admin.php:84
+#: src/Service/Presenter.php:68
+msgid "Waitlist"
+msgstr ""
+
+#: src/Admin/Admin.php:84
+#: src/Admin/Admin.php:132
+msgid "Status"
+msgstr ""
+
+#: src/Admin/Admin.php:89
+msgid "No sessions. Add weekly slots and generate sessions under Weekly timetable."
+msgstr ""
+
+#: src/Admin/Admin.php:104
+msgid "Scheduled"
+msgstr ""
+
+#: src/Admin/Admin.php:104
+#: src/Service/Presenter.php:69
+msgid "Cancelled"
+msgstr ""
+
+#: src/Admin/Admin.php:114
+msgid "Session not found."
+msgstr ""
+
+#: src/Admin/Admin.php:121
+msgid "All sessions"
+msgstr ""
+
+#: src/Admin/Admin.php:126
+#, php-format
+msgid "%1$s in the %2$s. %3$d of %4$d places taken, %5$d waiting. Free cancellation until %6$s."
+msgstr ""
+
+#: src/Admin/Admin.php:132
+#: src/Admin/Admin.php:261
+msgid "Member"
+msgstr ""
+
+#: src/Admin/Admin.php:132
+#: src/Admin/Admin.php:261
+msgid "Email"
+msgstr ""
+
+#: src/Admin/Admin.php:132
+msgid "Paid with"
+msgstr ""
+
+#: src/Admin/Admin.php:132
+#: src/Admin/Admin.php:151
+msgid "Attendance"
+msgstr ""
+
+#: src/Admin/Admin.php:137
+msgid "Nobody has booked yet."
+msgstr ""
+
+#: src/Admin/Admin.php:145
+#: src/Front/Shortcodes.php:47
+#: src/Front/Shortcodes.php:177
+#, php-format
+msgid "Waitlist #%d"
+msgstr ""
+
+#: src/Admin/Admin.php:148
+#: src/Admin/Admin.php:261
+#: src/Front/Shortcodes.php:236
+#: src/Front/Shortcodes.php:326
+msgid "Membership"
+msgstr ""
+
+#: src/Admin/Admin.php:148
+#: src/Commerce/WooCommerce.php:99
+#, php-format
+msgid "%d credit"
+msgid_plural "%d credits"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/Admin/Admin.php:152
+msgid "Not marked"
+msgstr ""
+
+#: src/Admin/Admin.php:152
+#: src/Admin/Admin.php:261
+#: src/Service/Presenter.php:71
+msgid "Attended"
+msgstr ""
+
+#: src/Admin/Admin.php:152
+#: src/Service/Presenter.php:72
+msgid "No show"
+msgstr ""
+
+#: src/Admin/Admin.php:160
+msgid "Cancel and return credit"
+msgstr ""
+
+#: src/Admin/Admin.php:166
+msgid "Save attendance"
+msgstr ""
+
+#: src/Admin/Admin.php:173
+msgid "Cancel this session for everyone"
+msgstr ""
+
+#: src/Admin/Admin.php:173
+msgid "Cancel the session, return every credit and email everyone booked?"
+msgstr ""
+
+#: src/Admin/Admin.php:188
+#, php-format
+msgid "Each slot repeats every week. Sessions are created %d days ahead every night; existing sessions keep their bookings when you change a slot."
+msgstr ""
+
+#: src/Admin/Admin.php:190
+#: src/Admin/Admin.php:230
+msgid "Day"
+msgstr ""
+
+#: src/Admin/Admin.php:190
+msgid "Time"
+msgstr ""
+
+#: src/Admin/Admin.php:190
+#: src/Admin/Admin.php:236
+msgid "Places"
+msgstr ""
+
+#: src/Admin/Admin.php:190
+#: src/Admin/Admin.php:237
+msgid "Active"
+msgstr ""
+
+#: src/Admin/Admin.php:204
+msgid "Yes"
+msgstr ""
+
+#: src/Admin/Admin.php:204
+msgid "Paused"
+msgstr ""
+
+#: src/Admin/Admin.php:206
+msgid "Edit"
+msgstr ""
+
+#: src/Admin/Admin.php:208
+msgid "Delete this weekly slot? Sessions already created stay."
+msgstr ""
+
+#: src/Admin/Admin.php:209
+msgid "Delete"
+msgstr ""
+
+#: src/Admin/Admin.php:213
+msgid "Edit slot"
+msgstr ""
+
+#: src/Admin/Admin.php:213
+msgid "Add a weekly slot"
+msgstr ""
+
+#: src/Admin/Admin.php:225
+msgid "None"
+msgstr ""
+
+#: src/Admin/Admin.php:235
+msgid "Starts"
+msgstr ""
+
+#: src/Admin/Admin.php:236
+msgid "Leave empty to use the class default."
+msgstr ""
+
+#: src/Admin/Admin.php:237
+msgid "Create sessions from this slot"
+msgstr ""
+
+#: src/Admin/Admin.php:239
+msgid "Save slot"
+msgstr ""
+
+#: src/Admin/Admin.php:239
+msgid "Add slot"
+msgstr ""
+
+#: src/Admin/Admin.php:243
+msgid "Create sessions now"
+msgstr ""
+
+#: src/Admin/Admin.php:257
+msgid "Search members"
+msgstr ""
+
+#: src/Admin/Admin.php:258
+msgid "Search"
+msgstr ""
+
+#: src/Admin/Admin.php:261
+#: src/Front/Shortcodes.php:276
+#: src/Front/Shortcodes.php:279
+msgid "Credits"
+msgstr ""
+
+#: src/Admin/Admin.php:261
+msgid "Open bookings"
+msgstr ""
+
+#: src/Admin/Admin.php:261
+msgid "No shows"
+msgstr ""
+
+#: src/Admin/Admin.php:261
+msgid "Adjust credits"
+msgstr ""
+
+#: src/Admin/Admin.php:266
+msgid "No members with credits or a membership yet."
+msgstr ""
+
+#: src/Admin/Admin.php:273
+#, php-format
+msgid "Until %s"
+msgstr ""
+
+#: src/Admin/Admin.php:273
+#, php-format
+msgid "Ended %s"
+msgstr ""
+
+#: src/Admin/Admin.php:277
+msgid "Credits to add or remove"
+msgstr ""
+
+#: src/Admin/Admin.php:277
+msgid "Reason"
+msgstr ""
+
+#: src/Admin/Admin.php:278
+msgid "Apply"
+msgstr ""
+
+#: src/Admin/Admin.php:287
+msgid "You are not allowed to change booking settings."
+msgstr ""
+
+#: src/Admin/Admin.php:291
+msgid "Free cancellation closes this many hours before the start"
+msgstr ""
+
+#: src/Admin/Admin.php:292
+msgid "Send the reminder email this many hours before the start"
+msgstr ""
+
+#: src/Admin/Admin.php:293
+msgid "Create sessions this many days ahead"
+msgstr ""
+
+#: src/Admin/Admin.php:294
+msgid "Warn members this many days before their membership ends"
+msgstr ""
+
+#: src/Admin/Admin.php:404
+#: src/Service/Presenter.php:84
+msgid "Adjusted by the desk"
+msgstr ""
+
+#: src/Admin/Admin.php:411
+msgid "You are not allowed to manage classes."
+msgstr ""
+
+#: src/Admin/Admin.php:426
+msgid "Slot saved and sessions created."
+msgstr ""
+
+#: src/Admin/Admin.php:427
+msgid "Slot deleted."
+msgstr ""
+
+#: src/Admin/Admin.php:428
+#, php-format
+msgid "%d new session created."
+msgid_plural "%d new sessions created."
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/Admin/Admin.php:429
+msgid "Attendance saved."
+msgstr ""
+
+#: src/Admin/Admin.php:430
+msgid "Booking cancelled and the member emailed."
+msgstr ""
+
+#: src/Admin/Admin.php:431
+#, php-format
+msgid "Session cancelled. %d person was emailed."
+msgid_plural "Session cancelled. %d people were emailed."
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/Admin/Admin.php:432
+msgid "Credits adjusted."
+msgstr ""
+
+#: src/Admin/Admin.php:433
+msgid "That did not work. Check the values and try again."
+msgstr ""
+
+#: src/Commerce/WooCommerce.php:48
+msgid "Class credits"
+msgstr ""
+
+#: src/Commerce/WooCommerce.php:49
+msgid "Credits added to the buyer when the order is paid."
+msgstr ""
+
+#: src/Commerce/WooCommerce.php:56
+msgid "Membership days"
+msgstr ""
+
+#: src/Commerce/WooCommerce.php:57
+msgid "Days of unlimited booking added when the order is paid. Renewals extend from the current end date."
+msgstr ""
+
+#: src/Commerce/WooCommerce.php:85
+msgid "Glut: no customer account on this order, so no credits were added."
+msgstr ""
+
+#: src/Commerce/WooCommerce.php:98
+#, php-format
+msgid "%1$s, order %2$s"
+msgstr ""
+
+#: src/Commerce/WooCommerce.php:103
+#, php-format
+msgid "membership until %s"
+msgstr ""
+
+#: src/Commerce/WooCommerce.php:109
+#, php-format
+msgid "Glut: added %s."
+msgstr ""
+
+#: src/Commerce/WooCommerce.php:129
+#, php-format
+msgid "Order %s refunded or cancelled"
+msgstr ""
+
+#: src/Commerce/WooCommerce.php:137
+msgid "Glut: credits and membership days from this order were taken back."
+msgstr ""
+
+#: src/Commerce/WooCommerce.php:185
+msgid "Your credits are in your account. Pick a session on the timetable."
+msgstr ""
+
+#: src/Commerce/WooCommerce.php:186
+msgid "Your credits are added as soon as the payment is confirmed."
+msgstr ""
+
+#: src/Commerce/WooCommerce.php:191
+#: src/Front/Shortcodes.php:249
+msgid "Open the timetable"
+msgstr ""
+
+#: src/Content/PostTypes.php:47
+msgid "Class types"
+msgstr ""
+
+#: src/Content/PostTypes.php:48
+msgid "Class type"
+msgstr ""
+
+#: src/Content/PostTypes.php:49
+msgid "Add class type"
+msgstr ""
+
+#: src/Content/PostTypes.php:50
+msgid "Edit class type"
+msgstr ""
+
+#: src/Content/PostTypes.php:63
+msgid "Hosts"
+msgstr ""
+
+#: src/Content/PostTypes.php:65
+msgid "Add host"
+msgstr ""
+
+#: src/Content/PostTypes.php:66
+msgid "Edit host"
+msgstr ""
+
+#: src/Content/PostTypes.php:119
+msgid "Length in minutes"
+msgstr ""
+
+#: src/Content/PostTypes.php:120
+msgid "Places per session"
+msgstr ""
+
+#: src/Content/PostTypes.php:121
+msgid "Credits per booking"
+msgstr ""
+
+#: src/Content/PostTypes.php:127
+msgid "Booking rules"
+msgstr ""
+
+#: src/Content/PostTypes.php:165
+#: src/Content/PostTypes.php:173
+msgid "Temperature or note"
+msgstr ""
+
+#: src/Front/Shortcodes.php:42
+#: src/Front/Shortcodes.php:186
+msgid "Book"
+msgstr ""
+
+#: src/Front/Shortcodes.php:43
+#: src/Front/Shortcodes.php:186
+msgid "Join waitlist"
+msgstr ""
+
+#: src/Front/Shortcodes.php:44
+#: src/Front/Shortcodes.php:179
+#: src/Front/Shortcodes.php:268
+msgid "Cancel"
+msgstr ""
+
+#: src/Front/Shortcodes.php:45
+#: src/Front/Shortcodes.php:179
+#: src/Front/Shortcodes.php:268
+msgid "Leave waitlist"
+msgstr ""
+
+#: src/Front/Shortcodes.php:48
+#: src/Front/Shortcodes.php:90
+#: src/Front/Shortcodes.php:172
+msgid "Log in to book"
+msgstr ""
+
+#: src/Front/Shortcodes.php:49
+#: src/Front/Shortcodes.php:166
+msgid "Started"
+msgstr ""
+
+#: src/Front/Shortcodes.php:50
+#: src/Front/Shortcodes.php:158
+#, php-format
+msgid "%1$d of %2$d left"
+msgstr ""
+
+#: src/Front/Shortcodes.php:51
+#: src/Front/Shortcodes.php:160
+#, php-format
+msgid "Full, %d waiting"
+msgstr ""
+
+#: src/Front/Shortcodes.php:52
+#: src/Front/Shortcodes.php:160
+msgid "Full"
+msgstr ""
+
+#: src/Front/Shortcodes.php:53
+#: src/Front/Shortcodes.php:146
+#, php-format
+msgid "%d credits"
+msgstr ""
+
+#: src/Front/Shortcodes.php:54
+#: src/Front/Shortcodes.php:146
+msgid "1 credit"
+msgstr ""
+
+#: src/Front/Shortcodes.php:55
+msgid "Membership active"
+msgstr ""
+
+#: src/Front/Shortcodes.php:56
+msgid "Cancel this booking?"
+msgstr ""
+
+#: src/Front/Shortcodes.php:57
+msgid "The free cancellation window has closed, so the credit will not come back. Cancel anyway?"
+msgstr ""
+
+#: src/Front/Shortcodes.php:58
+msgid "Something went wrong. Please try again."
+msgstr ""
+
+#: src/Front/Shortcodes.php:59
+#: src/Front/Shortcodes.php:424
+msgid "Buy a class pack"
+msgstr ""
+
+#: src/Front/Shortcodes.php:60
+#: src/Front/Shortcodes.php:112
+msgid "Nothing on the timetable this day."
+msgstr ""
+
+#: src/Front/Shortcodes.php:88
+msgid "Your bookings"
+msgstr ""
+
+#: src/Front/Shortcodes.php:93
+msgid "Other weeks"
+msgstr ""
+
+#: src/Front/Shortcodes.php:95
+msgid "Earlier"
+msgstr ""
+
+#: src/Front/Shortcodes.php:97
+msgid "Next week"
+msgstr ""
+
+#: src/Front/Shortcodes.php:100
+msgid "Days"
+msgstr ""
+
+#: src/Front/Shortcodes.php:143
+#, php-format
+msgid "%d min"
+msgstr ""
+
+#: src/Front/Shortcodes.php:214
+msgid "Log in"
+msgstr ""
+
+#: src/Front/Shortcodes.php:215
+msgid "Email or username"
+msgstr ""
+
+#: src/Front/Shortcodes.php:218
+msgid "New here?"
+msgstr ""
+
+#: src/Front/Shortcodes.php:219
+msgid "Buy a class pack or a membership and your account is made at checkout. Or make one now and buy later."
+msgstr ""
+
+#: src/Front/Shortcodes.php:220
+msgid "See passes"
+msgstr ""
+
+#: src/Front/Shortcodes.php:220
+msgid "Make an account"
+msgstr ""
+
+#: src/Front/Shortcodes.php:233
+msgid "credit left"
+msgid_plural "credits left"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/Front/Shortcodes.php:236
+#, php-format
+msgid "%1$s, active until %2$s."
+msgstr ""
+
+#: src/Front/Shortcodes.php:238
+#, php-format
+msgid "Your membership ended on %s."
+msgstr ""
+
+#: src/Front/Shortcodes.php:240
+msgid "No membership. Each booking uses credits from a pack."
+msgstr ""
+
+#: src/Front/Shortcodes.php:242
+msgid "Top up"
+msgstr ""
+
+#: src/Front/Shortcodes.php:244
+#, php-format
+msgid "Logged in as %s."
+msgstr ""
+
+#: src/Front/Shortcodes.php:244
+msgid "Log out"
+msgstr ""
+
+#: src/Front/Shortcodes.php:247
+msgid "Coming up"
+msgstr ""
+
+#: src/Front/Shortcodes.php:249
+msgid "No sessions booked yet."
+msgstr ""
+
+#: src/Front/Shortcodes.php:259
+#, php-format
+msgid "Number %d on the waitlist. No credit taken yet."
+msgstr ""
+
+#: src/Front/Shortcodes.php:261
+#: src/Service/Mailer.php:34
+#, php-format
+msgid "Free cancellation until %s."
+msgstr ""
+
+#: src/Front/Shortcodes.php:263
+msgid "Free cancellation has closed. Cancelling now keeps the credit."
+msgstr ""
+
+#: src/Front/Shortcodes.php:279
+msgid "Date"
+msgstr ""
+
+#: src/Front/Shortcodes.php:279
+msgid "What"
+msgstr ""
+
+#: src/Front/Shortcodes.php:287
+msgid "No credits yet."
+msgstr ""
+
+#: src/Front/Shortcodes.php:290
+msgid "Past sessions"
+msgstr ""
+
+#: src/Front/Shortcodes.php:325
+msgid "Class packs"
+msgstr ""
+
+#: src/Front/Shortcodes.php:343
+#, php-format
+msgid "Buy %s"
+msgstr ""
+
+#: src/Front/Shortcodes.php:390
+msgid "This form has expired. Go back and try again."
+msgstr ""
+
+#: src/Front/Shortcodes.php:410
+#: src/Rest/Controller.php:103
+msgid "Booked. A confirmation is on its way to your inbox."
+msgstr ""
+
+#: src/Front/Shortcodes.php:411
+#: src/Rest/Controller.php:102
+msgid "This session is full. You are on the waitlist and we email you if a place opens."
+msgstr ""
+
+#: src/Front/Shortcodes.php:412
+msgid "Cancelled. Your credit is back in your account."
+msgstr ""
+
+#: src/Front/Shortcodes.php:413
+#: src/Rest/Controller.php:116
+msgid "Cancelled."
+msgstr ""
+
+#: src/Front/Shortcodes.php:414
+#: src/Service/BookingService.php:59
+msgid "You need a class pack or a membership to book this session."
+msgstr ""
+
+#: src/Front/Shortcodes.php:415
+#: src/Service/BookingService.php:50
+msgid "You already have a place or a waitlist spot in this session."
+msgstr ""
+
+#: src/Front/Shortcodes.php:416
+#: src/Service/BookingService.php:46
+msgid "This session is no longer open for booking."
+msgstr ""
+
+#: src/Front/Shortcodes.php:417
+#: src/Service/BookingService.php:93
+msgid "This booking can no longer be cancelled."
+msgstr ""
+
+#: src/Front/Shortcodes.php:418
+#: src/Service/BookingService.php:88
+msgid "You can only cancel your own bookings."
+msgstr ""
+
+#: src/Front/Shortcodes.php:419
+msgid "That session or booking does not exist."
+msgstr ""
+
+#: src/Front/Shortcodes.php:431
+#, php-format
+msgid "Membership active until %s."
+msgstr ""
+
+#: src/Front/Shortcodes.php:433
+#, php-format
+msgid "%d credit left."
+msgid_plural "%d credits left."
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/Install/Schema.php:123
+msgid "Front desk"
+msgstr ""
+
+#: src/Rest/Controller.php:79
+#: src/Service/BookingService.php:38
+msgid "Log in to book a session."
+msgstr ""
+
+#: src/Rest/Controller.php:115
+#, php-format
+msgid "Cancelled. %d credit is back in your account."
+msgid_plural "Cancelled. %d credits are back in your account."
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/Service/BookingService.php:43
+msgid "That session does not exist."
+msgstr ""
+
+#: src/Service/BookingService.php:83
+msgid "That booking does not exist."
+msgstr ""
+
+#: src/Service/BookingService.php:101
+msgid "This booking is already cancelled."
+msgstr ""
+
+#: src/Service/BookingService.php:121
+msgid "Unknown attendance status."
+msgstr ""
+
+#: src/Service/BookingService.php:125
+msgid "Only confirmed bookings can be marked."
+msgstr ""
+
+#: src/Service/BookingService.php:135
+msgid "This session cannot be cancelled."
+msgstr ""
+
+#: src/Service/Mailer.php:29
+#, php-format
+msgid "Booked: %1$s, %2$s"
+msgstr ""
+
+#: src/Service/Mailer.php:30
+#, php-format
+msgid "Your place in %1$s on %2$s is confirmed."
+msgstr ""
+
+#: src/Service/Mailer.php:32
+#: src/Service/Mailer.php:46
+#, php-format
+msgid "%d credit was used."
+msgid_plural "%d credits were used."
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/Service/Mailer.php:33
+#: src/Service/Mailer.php:47
+msgid "Included in your membership."
+msgstr ""
+
+#: src/Service/Mailer.php:38
+#, php-format
+msgid "Waitlist: %1$s, %2$s"
+msgstr ""
+
+#: src/Service/Mailer.php:39
+#, php-format
+msgid "%1$s on %2$s is full. You are number %3$d on the waitlist."
+msgstr ""
+
+#: src/Service/Mailer.php:40
+msgid "No credit is taken now. If a place opens, we book you in, take the credit and email you straight away."
+msgstr ""
+
+#: src/Service/Mailer.php:43
+#, php-format
+msgid "A place opened: you are in %1$s, %2$s"
+msgstr ""
+
+#: src/Service/Mailer.php:44
+#, php-format
+msgid "Someone cancelled, so you moved up from the waitlist. Your place in %1$s on %2$s is confirmed."
+msgstr ""
+
+#: src/Service/Mailer.php:48
+msgid "Cannot make it any more? Cancel in your member area so the next person gets the place."
+msgstr ""
+
+#: src/Service/Mailer.php:51
+#, php-format
+msgid "Cancelled: %1$s, %2$s"
+msgstr ""
+
+#: src/Service/Mailer.php:53
+#, php-format
+msgid "You left the waitlist for %1$s on %2$s."
+msgstr ""
+
+#: src/Service/Mailer.php:55
+#, php-format
+msgid "Your booking is cancelled and %d credit is back in your account."
+msgid_plural "Your booking is cancelled and %d credits are back in your account."
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/Service/Mailer.php:57
+msgid "Your booking is cancelled. The free cancellation window had closed, so the credit is not returned."
+msgstr ""
+
+#: src/Service/Mailer.php:59
+msgid "Your booking is cancelled."
+msgstr ""
+
+#: src/Service/Mailer.php:63
+#, php-format
+msgid "We had to cancel %1$s, %2$s"
+msgstr ""
+
+#: src/Service/Mailer.php:64
+msgid "We are sorry: this session will not run. Any credit you used is back in your account."
+msgstr ""
+
+#: src/Service/Mailer.php:67
+#, php-format
+msgid "Coming up: %1$s, %2$s"
+msgstr ""
+
+#: src/Service/Mailer.php:68
+#, php-format
+msgid "A reminder of your place in %1$s on %2$s with %3$s in the %4$s."
+msgstr ""
+
+#: src/Service/Mailer.php:69
+msgid "Bring two towels and a water bottle. Arrive fifteen minutes early to shower and warm up."
+msgstr ""
+
+#: src/Service/Mailer.php:74
+#, php-format
+msgid "Your bookings and credits: %s"
+msgstr ""
+
+#: src/Service/Mailer.php:85
+#, php-format
+msgid "Your membership ends on %s"
+msgstr ""
+
+#: src/Service/Mailer.php:86
+#, php-format
+msgid "Your membership runs until %s. Renew before then and the new month starts the day the current one ends."
+msgstr ""
+
+#: src/Service/Mailer.php:87
+#, php-format
+msgid "Renew in one step: %s"
+msgstr ""
+
+#: src/Service/Mailer.php:107
+#, php-format
+msgid "Hello %s,"
+msgstr ""
+
+#: src/Service/Presenter.php:36
+#: src/Service/Timetable.php:44
+msgctxt "timetable day heading"
+msgid "l j F"
+msgstr ""
+
+#: src/Service/Presenter.php:70
+msgid "Late cancel"
+msgstr ""
+
+#: src/Service/Presenter.php:80
+msgid "Bought"
+msgstr ""
+
+#: src/Service/Presenter.php:81
+msgid "Booked a session"
+msgstr ""
+
+#: src/Service/Presenter.php:82
+msgid "Moved up from the waitlist"
+msgstr ""
+
+#: src/Service/Presenter.php:83
+msgid "Returned on cancellation"
+msgstr ""
+
+#: src/Service/Presenter.php:85
+msgid "Order refunded"
+msgstr ""
+
+#: src/Service/Timetable.php:45
+msgctxt "short weekday"
+msgid "D"
+msgstr ""
+
+#: blocks/timetable/editor.js:14
+msgid "Timetable"
+msgstr ""
+
+#: blocks/timetable/editor.js:16
+msgid "Days shown"
+msgstr ""
+
+#: blocks/timetable/block.json
+msgctxt "block title"
+msgid "Class timetable"
+msgstr ""
+
+#: blocks/timetable/block.json
+msgctxt "block description"
+msgid "The weekly class timetable with live places and booking."
+msgstr ""
