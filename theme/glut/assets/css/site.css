@@ -149,7 +149,7 @@ html:not(.motion) .round .round__label { margin: 12px 0 0; padding: 0; }
 .room p:last-child { margin-bottom: 0; max-width: 34ch; }
 .room__figure { font: 400 clamp(5.5rem, 2rem + 9vw, 12rem)/.8 var(--display); margin: 0 0 auto; padding-bottom: 40px; }
 .room__name { font: 400 clamp(2rem, 1.4rem + 1.6vw, 3rem)/1 var(--display); text-transform: uppercase; margin-bottom: 12px; }
-.room__gloss { display: block; margin-top: 6px; font: italic 400 1.0625rem/1.3 var(--text); text-transform: none; letter-spacing: 0; }
+.room__gloss { display: block; margin-top: 6px; font: italic 400 1.3125rem/1.3 var(--text); text-transform: none; letter-spacing: 0; }
 .room--ofen { background: var(--ember-field); color: var(--soot); }
 .room--kalt { background: var(--elbe); color: var(--cream); }
 .room--ruhe { background: var(--linen-2); color: var(--soot); }
