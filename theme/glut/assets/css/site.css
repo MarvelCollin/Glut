@@ -170,13 +170,13 @@ a:hover .roll__c > span, a:focus-visible .roll__c > span, button:hover .roll__c 
 .glut-tt__row { display: grid; grid-template-columns: minmax(110px, 1.2fr) 4fr minmax(140px, 1.6fr) minmax(170px, 1.6fr); gap: 16px 24px; align-items: center; padding: 18px 20px; background: var(--linen-2); transition: background-color .3s ease; }
 .glut-tt__row.is-booked { background: #f6c9b4; }
 .glut-tt__row.is-waitlist { background: var(--ice); }
-.glut-tt__row.is-past { opacity: .55; }
+.glut-tt__row.is-past .glut-tt__class a { text-decoration: line-through; text-decoration-thickness: 1px; }
 .glut-tt__row.is-pulse { animation: glut-pulse .7s var(--ease); }
 @keyframes glut-pulse { from { transform: scale(.985); } to { transform: none; } }
 .glut-tt__time { margin: 0; display: grid; }
 .glut-tt__time time { font: 400 2.5rem/1 var(--display); }
 .glut-tt__time span { font-size: var(--step-small); color: var(--muted-on-light); }
-.glut-tt__class { font: 500 var(--step-lead)/1.15 var(--text); margin-bottom: 4px; }
+.glut-tt__class { font: 500 var(--step-lead)/1.15 var(--text); margin: 0 0 4px; }
 .glut-tt__class a { text-decoration: none; }
 .glut-tt__class a:hover { text-decoration: underline; }
 .glut-tt__meta { margin: 0; color: var(--muted-on-light); font-size: var(--step-body); }
@@ -186,7 +186,7 @@ a:hover .roll__c > span, a:focus-visible .roll__c > span, button:hover .roll__c 
 .glut-tt__action form { margin: 0; }
 .glut-tt__note { font-weight: 500; }
 .glut-tt__empty { padding: 24px 20px; background: var(--linen-2); margin: 0; }
-.glut-tt__status { position: fixed; left: 50%; bottom: 24px; z-index: 60; translate: -50% 140%; max-width: min(92vw, 560px); margin: 0; padding: 16px 20px; background: var(--soot); color: var(--cream); font-size: var(--step-body); transition: translate .4s var(--ease); box-shadow: 0 12px 40px rgba(0, 0, 0, .35); }
+.glut-tt__status { position: fixed; left: 50%; bottom: 24px; z-index: 60; translate: -50% calc(100% + 80px); max-width: min(92vw, 560px); margin: 0; padding: 16px 20px; background: var(--soot); color: var(--cream); font-size: var(--step-body); transition: translate .4s var(--ease); box-shadow: 0 12px 40px rgba(0, 0, 0, .35); }
 .glut-tt__status.is-on { translate: -50% 0; }
 .glut-tt__status a { color: var(--ember); }
 .glut-btn { display: inline-flex; align-items: center; min-height: 44px; padding: 10px 18px; border: 0; border-radius: 0; background: var(--soot); color: var(--cream); font: 500 var(--step-body)/1 var(--text); text-decoration: none; cursor: pointer; transition: transform .25s var(--ease), background-color .25s ease, color .25s ease; }
@@ -390,8 +390,10 @@ input[type="submit"]:hover, .woocommerce .button:hover { background: var(--ember
 @media (max-width: 560px) {
   .glut-tt__row { grid-template-columns: 1fr auto; gap: 8px 12px; padding: 16px; }
   .glut-tt__time { grid-column: 1; grid-row: 1; display: flex; gap: 12px; align-items: baseline; }
+  .glut-tt__time time { font-size: 2rem; }
   .glut-tt__action { grid-column: 2; grid-row: 1; justify-content: flex-end; }
-  .glut-tt__what, .glut-tt__spots { grid-column: 1 / -1; }
+  .glut-tt__what { grid-column: 1; grid-row: 2; }
+  .glut-tt__spots { grid-column: 2; grid-row: 2; align-self: end; text-align: right; font-size: var(--step-small); }
   .glut-tt__days { grid-template-columns: repeat(7, 1fr); gap: 4px; }
   .glut-tt__day-tab { padding: 8px 6px; min-height: 56px; }
   .glut-tt__day-tab strong { font-size: 1.75rem; }

@@ -64,8 +64,9 @@ final class Shortcodes
 
     public function timetable($atts = []): string
     {
-        $atts = shortcode_atts(['days' => 7, 'class' => 0], $atts, 'glut_timetable');
+        $atts = shortcode_atts(['days' => 7, 'class' => 0, 'level' => 3], $atts, 'glut_timetable');
         $classId = absint($atts['class']);
+        $level = max(2, min(5, absint($atts['level'])));
         $days = max(1, min(14, absint($atts['days'])));
         $from = isset($_GET['tt_from']) ? sanitize_text_field(wp_unslash($_GET['tt_from'])) : wp_date('Y-m-d');
         if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $from) || $from < wp_date('Y-m-d')) {
@@ -107,13 +108,13 @@ final class Shortcodes
             </div>
             <?php foreach ($data as $i => $day) : ?>
                 <section class="glut-tt__day" id="glut-day-<?php echo esc_attr($day['date']); ?>" role="tabpanel" aria-labelledby="glut-tab-<?php echo esc_attr($day['date']); ?>" data-day="<?php echo esc_attr($day['date']); ?>">
-                    <h3 class="glut-tt__date"><?php echo esc_html($day['label']); ?></h3>
+                    <h<?php echo (int) $level; ?> class="glut-tt__date"><?php echo esc_html($day['label']); ?></h<?php echo (int) $level; ?>>
                     <?php if (!$day['sessions']) : ?>
                         <p class="glut-tt__empty"><?php esc_html_e('Nothing on the timetable this day.', 'glut-classes'); ?></p>
                     <?php else : ?>
                         <ol class="glut-tt__list">
                             <?php foreach ($day['sessions'] as $session) : ?>
-                                <?php echo $this->row($session); ?>
+                                <?php echo $this->row($session, $level + 1); ?>
                             <?php endforeach; ?>
                         </ol>
                     <?php endif; ?>
@@ -125,7 +126,7 @@ final class Shortcodes
         return (string) ob_get_clean();
     }
 
-    private function row(array $s): string
+    private function row(array $s, int $level = 4): string
     {
         $classes = ['glut-tt__row'];
         if ($s['mine']) {
@@ -142,7 +143,7 @@ final class Shortcodes
         <li class="<?php echo esc_attr(implode(' ', $classes)); ?>" data-session="<?php echo esc_attr((string) $s['id']); ?>">
             <p class="glut-tt__time"><time datetime="<?php echo esc_attr($s['starts']); ?>"><?php echo esc_html($s['time']); ?></time><span><?php echo esc_html(sprintf(__('%d min', 'glut-classes'), $s['minutes'])); ?></span></p>
             <div class="glut-tt__what">
-                <h4 class="glut-tt__class"><a href="<?php echo esc_url($s['class_url']); ?>"><?php echo esc_html($s['class']); ?></a></h4>
+                <h<?php echo (int) $level; ?> class="glut-tt__class"><a href="<?php echo esc_url($s['class_url']); ?>"><?php echo esc_html($s['class']); ?></a></h<?php echo (int) $level; ?>>
                 <p class="glut-tt__meta"><?php echo esc_html(implode(', ', array_filter([$s['host'], $s['room'], $s['credits'] === 1 ? __('1 credit', 'glut-classes') : sprintf(__('%d credits', 'glut-classes'), $s['credits'])]))); ?></p>
             </div>
             <p class="glut-tt__spots" data-spots><?php echo esc_html($this->spots($s)); ?></p>

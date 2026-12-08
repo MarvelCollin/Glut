@@ -27,7 +27,7 @@ $fly = ['smoke-stove', 'heater-stones', 'ladle-bucket', 'bucket-vihta', 'ice-lak
         </figure>
         <div class="statement__text">
             <h2 class="statement__title" id="statement-title" data-words><?php esc_html_e('Heat. Plunge. Rest. Again.', 'glut'); ?></h2>
-            <p class="statement__body" data-words><?php esc_html_e('Ninety degrees on the top bench, four in the plunge, twenty minutes on the jetty. Three rounds and the week falls off you.', 'glut'); ?></p>
+            <p class="statement__body" data-reveal><?php esc_html_e('Ninety degrees on the top bench, four in the plunge, twenty minutes on the jetty. Three rounds and the week falls off you.', 'glut'); ?></p>
         </div>
     </div>
 </section>

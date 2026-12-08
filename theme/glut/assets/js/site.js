@@ -28,8 +28,11 @@
   const splitWords = (el) => {
     if (el.dataset.split) return [...el.querySelectorAll('.word')];
     const text = el.textContent;
-    el.setAttribute('aria-label', text.trim());
     el.textContent = '';
+    const spoken = document.createElement('span');
+    spoken.className = 'screen-reader-text';
+    spoken.textContent = text.trim();
+    el.appendChild(spoken);
     const words = text.trim().split(/(\s+)/).map((part) => {
       if (/^\s+$/.test(part)) { el.appendChild(document.createTextNode(' ')); return null; }
       const span = document.createElement('span');
@@ -111,7 +114,7 @@
   const words = () => {
     document.querySelectorAll('[data-words]').forEach((el) => {
       const parts = splitWords(el);
-      gsap.fromTo(parts, { opacity: 0.16 }, {
+      gsap.fromTo(parts, { opacity: 0.4 }, {
         opacity: 1,
         stagger: 0.12,
         ease: 'none',
@@ -176,18 +179,28 @@
   const reveals = () => {
     const items = [...document.querySelectorAll('[data-reveal]')].filter((el) => el.getBoundingClientRect().top > window.innerHeight * 0.9);
     items.forEach((el) => el.classList.add('is-pre'));
-    ScrollTrigger.batch(items, {
-      start: 'top 97%',
-      once: true,
-      onEnter: (batch) => gsap.to(batch, {
+    let waiting = items;
+    let queued = false;
+    const sweep = () => {
+      queued = false;
+      const line = window.innerHeight * 0.97;
+      const due = waiting.filter((el) => el.getBoundingClientRect().top < line);
+      if (!due.length) return;
+      waiting = waiting.filter((el) => !due.includes(el));
+      gsap.to(due, {
         opacity: 1,
         y: 0,
         duration: 0.7,
         ease: 'expo.out',
         stagger: 0.07,
-        onComplete: () => batch.forEach((el) => { el.classList.remove('is-pre'); el.style.removeProperty('transform'); el.style.removeProperty('opacity'); }),
-      }),
-    });
+        onComplete: () => due.forEach((el) => { el.classList.remove('is-pre'); el.style.removeProperty('transform'); el.style.removeProperty('opacity'); }),
+      });
+      if (!waiting.length) window.removeEventListener('scroll', request);
+    };
+    const request = () => { if (!queued) { queued = true; requestAnimationFrame(sweep); } };
+    window.addEventListener('scroll', request, { passive: true });
+    window.addEventListener('resize', request);
+    request();
   };
 
   const marquee = () => {

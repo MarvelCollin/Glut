@@ -30,7 +30,7 @@ $faq = static function (array $items): string {
 
 $home = glut_page('home', 'Glut Sauna & Kaltbad', '', ['glut_description' => 'Wood-fired sauna and cold plunge on the Elbe in Hamburg-Altona. Aufguss rituals, plunge courses and silent evenings on a weekly timetable, booked with class packs or a membership.']);
 
-glut_page('timetable', 'Timetable', '[glut_timetable days="7"]', [
+glut_page('timetable', 'Timetable', '[glut_timetable days="7" level="2"]', [
     'glut_lead' => 'Every session for the next seven days, with the places left right now. One credit books most sessions; cancel up to six hours before and it comes back.',
     'glut_picture' => 'smoke-stove',
     'glut_description' => 'Weekly timetable for Glut in Hamburg-Altona: Aufguss rituals, Elbe plunge courses, breathwork and silent sauna evenings with live places and a waitlist.',

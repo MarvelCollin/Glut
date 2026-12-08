@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       Glut Classes
  * Description:       Weekly class timetable, bookings with waitlist and cancellation cutoff, class packs and memberships sold through WooCommerce, member area, attendance and reminder emails.
- * Version:           1.0.0
+ * Version:           1.0.1
  * Requires at least: 6.5
  * Requires PHP:      8.1
  * Author:            Marvel Collin
@@ -13,7 +13,7 @@
 
 defined('ABSPATH') || exit;
 
-define('GLUT_CLASSES_VERSION', '1.0.0');
+define('GLUT_CLASSES_VERSION', '1.0.1');
 define('GLUT_CLASSES_FILE', __FILE__);
 define('GLUT_CLASSES_DIR', plugin_dir_path(__FILE__));
 define('GLUT_CLASSES_URL', plugin_dir_url(__FILE__));
