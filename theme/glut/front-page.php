@@ -37,7 +37,6 @@ $fly = ['smoke-stove', 'steam-leil', 'ladle-bucket', 'bucket-vihta', 'ice-lake',
         <h2 class="round__title" id="round-title"><?php esc_html_e('One round, forty minutes', 'glut'); ?></h2>
         <svg class="round__door" viewBox="0 0 200 320" aria-hidden="true" focusable="false">
             <rect x="20" y="10" width="160" height="300" rx="4" />
-            <line x1="150" y1="170" x2="150" y2="210" />
             <rect x="20" y="300" width="160" height="10" />
         </svg>
         <div class="round__flyers">

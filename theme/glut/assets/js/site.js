@@ -231,11 +231,13 @@
     const track = document.querySelector('[data-marquee]');
     if (!track) return;
     const loop = gsap.to(track, { xPercent: -50, duration: 38, ease: 'none', repeat: -1, paused: true });
+    const speed = gsap.quickTo(loop, 'timeScale', { duration: 0.3, ease: 'power1' });
+    const clamp = gsap.utils.clamp(-4, 4);
     ScrollTrigger.create({
       trigger: track,
       start: 'top bottom',
       end: 'bottom top',
-      onUpdate: (self) => gsap.to(loop, { timeScale: gsap.utils.clamp(-4, 4, 1 + self.getVelocity() / 600), duration: 0.3, overwrite: true }),
+      onUpdate: (self) => speed(clamp(1 + self.getVelocity() / 600)),
       onToggle: (self) => (self.isActive ? loop.resume() : loop.pause()),
     });
   };
