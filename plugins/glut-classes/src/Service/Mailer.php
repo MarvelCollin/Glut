@@ -59,7 +59,11 @@ final class Mailer
                 break;
             case 'cancelled':
                 $subject = sprintf(__('Cancelled: %1$s, %2$s', 'glut-classes'), $s['class'], $when);
-                if (!empty($context['waitlist'])) {
+                if (!empty($context['order'])) {
+                    $lines[] = sprintf(__('Your order for %1$s on %2$s was refunded or cancelled, so the place is released for someone else.', 'glut-classes'), $s['class'], $when);
+                    $lines[] = __('Want to come after all? Book again on the timetable.', 'glut-classes');
+                    $button = [__('Open the timetable', 'glut-classes'), home_url('/timetable/')];
+                } elseif (!empty($context['waitlist'])) {
                     $lines[] = sprintf(__('You left the waitlist for %1$s on %2$s.', 'glut-classes'), $s['class'], $when);
                 } elseif (!empty($context['refunded'])) {
                     $lines[] = sprintf(_n('Your booking is cancelled and %d credit is back in your account.', 'Your booking is cancelled and %d credits are back in your account.', (int) $context['refunded'], 'glut-classes'), (int) $context['refunded']);

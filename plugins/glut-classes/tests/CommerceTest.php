@@ -25,6 +25,19 @@ final class CommerceTest extends TestCase
         $this->assertSame(1, Plugin::instance()->sessions()->taken($session));
     }
 
+    public function test_the_member_is_told_the_refund_released_the_place_not_that_a_credit_came_back(): void
+    {
+        $session = $this->session(2);
+        $buyer = $this->member();
+        $order = $this->sessionOrder($buyer, $session);
+        $order->update_status('processing');
+        $GLOBALS['glut_test_mail'] = [];
+        wc_get_order($order->get_id())->update_status('refunded');
+        $bodies = implode(' ', array_map(static fn($m) => $m['message'], array_filter($GLOBALS['glut_test_mail'], static fn($m) => str_starts_with($m['subject'], 'Cancelled'))));
+        $this->assertStringContainsString('was refunded or cancelled, so the place is released', $bodies);
+        $this->assertStringNotContainsString('back in your account', $bodies);
+    }
+
     public function test_cancelling_an_order_that_only_waitlisted_takes_the_buyer_off_the_list(): void
     {
         $session = $this->session(1);

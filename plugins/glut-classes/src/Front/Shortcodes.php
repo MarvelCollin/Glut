@@ -436,7 +436,6 @@ final class Shortcodes
             'duplicate' => __('You already have a place or a waitlist spot in this session.', 'glut-classes'),
             'closed' => __('This session is no longer open for booking.', 'glut-classes'),
             'not_cancellable' => __('This booking can no longer be cancelled.', 'glut-classes'),
-            'forbidden' => __('You can only cancel your own bookings.', 'glut-classes'),
             'not_found' => __('That session or booking does not exist.', 'glut-classes'),
         ];
         if (!isset($messages[$code])) {
