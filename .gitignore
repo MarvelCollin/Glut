@@ -4,3 +4,4 @@ scripts/out/
 docs/lighthouse/*.json
 tools/phpunit.phar
 .phpunit.result.cache
+backups/
