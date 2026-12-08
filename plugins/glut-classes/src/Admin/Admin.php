@@ -80,31 +80,47 @@ final class Admin
         echo '<div class="wrap glut-admin"><h1>' . esc_html__('Sessions and attendance', 'glut-classes') . '</h1>';
         $this->notice();
         echo '<p>' . esc_html__('Yesterday and the next 14 days. Open a session to see who is booked, mark attendance or cancel.', 'glut-classes') . '</p>';
-        echo '<table class="widefat striped"><thead><tr>';
-        foreach ([__('When', 'glut-classes'), __('Class', 'glut-classes'), __('Host', 'glut-classes'), __('Room', 'glut-classes'), __('Booked', 'glut-classes'), __('Waitlist', 'glut-classes'), __('Status', 'glut-classes')] as $head) {
-            echo '<th scope="col">' . esc_html($head) . '</th>';
-        }
-        echo '</tr></thead><tbody>';
         if (!$rows) {
-            echo '<tr><td colspan="7">' . esc_html__('No sessions. Add weekly slots and generate sessions under Weekly timetable.', 'glut-classes') . '</td></tr>';
+            echo '<p>' . esc_html__('No sessions. Add weekly slots and generate sessions under Weekly timetable.', 'glut-classes') . '</p></div>';
+            return;
         }
+        $today = wp_date('Y-m-d');
+        $days = [];
         foreach ($rows as $row) {
             $s = $this->presenter->session($row);
-            $url = add_query_arg(['page' => 'glut', 'session' => (int) $row->id], admin_url('admin.php'));
-            printf(
-                '<tr><td><a href="%1$s"><strong>%2$s</strong></a></td><td>%3$s</td><td>%4$s</td><td>%5$s</td><td>%6$d / %7$d</td><td>%8$d</td><td>%9$s</td></tr>',
-                esc_url($url),
-                esc_html($s['day_label'] . ', ' . $s['time']),
-                esc_html($s['class']),
-                esc_html($s['host']),
-                esc_html($s['room']),
-                (int) $s['taken'],
-                (int) $s['capacity'],
-                (int) $s['waiting'],
-                esc_html($row->status === 'scheduled' ? __('Scheduled', 'glut-classes') : __('Cancelled', 'glut-classes'))
-            );
+            $days[$s['day']][] = [$row, $s];
         }
-        echo '</tbody></table></div>';
+        foreach ($days as $day => $items) {
+            $label = $items[0][1]['day_label'];
+            if ($day === $today) {
+                $label = sprintf(__('Today, %s', 'glut-classes'), $label);
+            } elseif ($day < $today) {
+                $label = sprintf(__('Yesterday, %s', 'glut-classes'), $label);
+            }
+            printf('<h2 class="glut-admin__day%s">%s</h2>', $day === $today ? ' is-today' : '', esc_html($label));
+            echo '<table class="widefat striped glut-admin__sessions"><thead><tr>';
+            foreach ([__('Time', 'glut-classes'), __('Class', 'glut-classes'), __('Host', 'glut-classes'), __('Room', 'glut-classes'), __('Booked', 'glut-classes'), __('Waitlist', 'glut-classes'), __('Status', 'glut-classes')] as $head) {
+                echo '<th scope="col">' . esc_html($head) . '</th>';
+            }
+            echo '</tr></thead><tbody>';
+            foreach ($items as [$row, $s]) {
+                $url = add_query_arg(['page' => 'glut', 'session' => (int) $row->id], admin_url('admin.php'));
+                printf(
+                    '<tr><td><a href="%1$s"><strong>%2$s</strong></a></td><td>%3$s</td><td>%4$s</td><td>%5$s</td><td>%6$d / %7$d</td><td>%8$d</td><td>%9$s</td></tr>',
+                    esc_url($url),
+                    esc_html($s['time'] . ' to ' . $s['ends_time']),
+                    esc_html($s['class']),
+                    esc_html($s['host']),
+                    esc_html($s['room']),
+                    (int) $s['taken'],
+                    (int) $s['capacity'],
+                    (int) $s['waiting'],
+                    esc_html($row->status === 'scheduled' ? __('Scheduled', 'glut-classes') : __('Cancelled', 'glut-classes'))
+                );
+            }
+            echo '</tbody></table>';
+        }
+        echo '</div>';
     }
 
     private function rosterPage(int $sessionId): void

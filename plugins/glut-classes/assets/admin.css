@@ -7,3 +7,7 @@
 .glut-admin .glut-status--cancelled { color: #646970; }
 .glut-admin .glut-inline { display: flex; gap: 4px; align-items: center; flex-wrap: wrap; }
 .glut-admin .glut-danger { margin-top: 32px; }
+.glut-admin__day { margin: 28px 0 8px; font-size: 15px; }
+.glut-admin__day.is-today { padding-left: 10px; border-left: 4px solid #d63638; }
+.glut-admin__sessions { table-layout: fixed; }
+.glut-admin__sessions th:first-child { width: 150px; }

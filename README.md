@@ -30,7 +30,7 @@ Home, Timetable, Passes, Your bookings (member area), Visit (FAQ), one page per 
 Members buy a pass (credit pack or a 30-day month), then book sessions on the timetable. A full session has a waitlist; when someone cancels, the first person on the list is booked and emailed. Cancelling up to six hours before the start returns the credit. Details in [the plugin README](plugins/glut-classes/README.md).
 
 - **Pay at the front desk** (WooCommerce Cash on delivery, renamed) is on, so the whole flow works offline. Credits are granted when the order is placed (status processing).
-- **Stripe** is installed and enabled in test mode with empty keys; the front end does not load its scripts until a key is set. Add test keys under WooCommerce, Settings, Payments, Stripe.
+- **Stripe** is installed and set up in test mode but switched off, because it has no keys yet (enabled with empty keys it puts red notices on every admin screen). Add test keys under WooCommerce, Settings, Payments, Stripe, then enable it.
 - **PayPal Payments** is installed and off; connect a sandbox account to turn it on.
 - **Renewals are manual.** A month pass never charges again by itself: five days before it ends the member gets an email with a one-step renew link. Automatic renewal would need WooCommerce Subscriptions (paid) or Stripe Billing, and a decision about consent and failed payments; the plugin has a filter for the renewal product.
 

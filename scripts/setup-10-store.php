@@ -57,7 +57,7 @@ update_option('woocommerce_cheque_settings', ['enabled' => 'no']);
 
 $stripe = get_option('woocommerce_stripe_settings', []);
 update_option('woocommerce_stripe_settings', array_merge(is_array($stripe) ? $stripe : [], [
-    'enabled' => 'yes',
+    'enabled' => 'no',
     'title' => 'Card, Apple Pay or Google Pay',
     'testmode' => 'yes',
     'test_publishable_key' => '',
