@@ -46,7 +46,8 @@ Write routes need the `wp_rest` nonce (`X-WP-Nonce`). Refusals come back as `glu
 
 Menu **Classes**, capability `glut_manage` (administrators and the added **Front desk** role):
 
-- **Sessions**: the next 14 days with places and waitlist counts. A session opens its roster: attendance (attended or no show), cancel one booking with or without refund, cancel the session.
+- **Dashboard**: a "Today at Glut" box with today's sessions, places taken, the waitlist and the one running now.
+- **Sessions** (where the menu opens): the next 14 days with places and waitlist counts. A session opens its roster: attendance (attended or no show), book a walk-in by email (a new customer gets an account; "paid at the desk" tops up only the credits that are missing), change places or host for this one session (more places promote the waitlist in order; fewer than the people booked is refused), cancel one booking with or without refund, cancel the session.
 - **Weekly timetable**: add, edit and remove slots, "Create sessions now".
 - **Members**: balance, membership end, open bookings, attended and no-show counts, and a form to add or remove credits with a reason.
 - **Rooms**, and **Settings** (administrators only): cutoff hours, reminder hours, horizon days and renewal notice days.
