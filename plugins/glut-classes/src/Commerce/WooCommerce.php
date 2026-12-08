@@ -229,6 +229,9 @@ final class WooCommerce
             return;
         }
         $userId = (int) $order->get_customer_id();
+        if ($userId) {
+            $this->releaseOrderSessions($order, $userId);
+        }
         foreach ($order->get_items() as $item) {
             $product = $item->get_product();
             if (!$product || !$userId) {
@@ -247,6 +250,23 @@ final class WooCommerce
         $order->update_meta_data(self::GRANTED, 'revoked');
         $order->save();
         $order->add_order_note(__('Glut: credits and membership days from this order were taken back.', 'glut-classes'));
+    }
+
+    private function releaseOrderSessions(WC_Order $order, int $userId): void
+    {
+        foreach ($order->get_items() as $item) {
+            $sessionId = (int) $item->get_meta(SessionCheckout::ITEM_META);
+            if (!$sessionId) {
+                continue;
+            }
+            try {
+                if ($this->booking->releaseUnpaid($userId, $sessionId)) {
+                    $order->add_order_note(sprintf(__('Glut: the place in %s was released because the order was refunded or cancelled.', 'glut-classes'), $this->sessionLabel($sessionId)));
+                }
+            } catch (BookingError $error) {
+                $order->add_order_note(sprintf(__('Glut: could not release %1$s (%2$s).', 'glut-classes'), $this->sessionLabel($sessionId), $error->getMessage()));
+            }
+        }
     }
 
     public function requireAccount(bool $required): bool

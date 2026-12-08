@@ -115,6 +115,17 @@ final class BookingService
         return $result;
     }
 
+    public function releaseUnpaid(int $userId, int $sessionId): bool
+    {
+        $booking = $this->bookings->findFor($sessionId, $userId);
+        $session = $this->sessions->find($sessionId);
+        if (!$booking || !$session || !in_array($booking->status, [Policy::BOOKED, Policy::WAITLIST], true) || Policy::utc($session->starts_at) <= $this->now()) {
+            return false;
+        }
+        $this->cancel((int) $booking->id, $userId, true, true);
+        return true;
+    }
+
     public function markAttendance(int $bookingId, string $status): void
     {
         if (!in_array($status, [Policy::ATTENDED, Policy::NO_SHOW, Policy::BOOKED], true)) {

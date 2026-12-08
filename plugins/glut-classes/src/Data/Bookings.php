@@ -30,6 +30,16 @@ final class Bookings
         return $wpdb->get_row($wpdb->prepare("SELECT * FROM {$this->table} WHERE id = %d FOR UPDATE", $id)) ?: null;
     }
 
+    public function findFor(int $sessionId, int $userId): ?object
+    {
+        global $wpdb;
+        return $wpdb->get_row($wpdb->prepare(
+            "SELECT * FROM {$this->table} WHERE session_id = %d AND user_id = %d",
+            $sessionId,
+            $userId
+        )) ?: null;
+    }
+
     public function lockFor(int $sessionId, int $userId): ?object
     {
         global $wpdb;
