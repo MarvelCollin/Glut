@@ -331,6 +331,15 @@ input[type="submit"]:hover, .woocommerce .button:hover { background: var(--ember
 .woocommerce-checkout .col2-set::before, .woocommerce-checkout .col2-set::after { display: none; }
 .woocommerce-checkout #customer_details .col-1, .woocommerce-checkout #customer_details .col-2 { width: auto; float: none; }
 .woocommerce-checkout #order_review_heading, .woocommerce-checkout #order_review { margin-top: 40px; }
+@media (min-width: 1001px) {
+  .woocommerce-checkout form.checkout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 56px; align-items: start; }
+  .woocommerce-checkout form.checkout > * { grid-column: 1 / -1; }
+  .woocommerce-checkout form.checkout > #customer_details { grid-column: 1; grid-row: 2 / span 2; grid-template-columns: 1fr; }
+  .woocommerce-checkout form.checkout > #order_review_heading { grid-column: 2; grid-row: 2; margin-top: 0; }
+  .woocommerce-checkout form.checkout > #order_review { grid-column: 2; grid-row: 3; margin-top: 16px; }
+  .woocommerce-checkout #customer_details .col-2:not(:has(input, select, textarea)) { display: none; }
+  .woocommerce-checkout #customer_details h3, .woocommerce-checkout #order_review_heading { margin-top: 0; margin-bottom: 24px; }
+}
 .woocommerce ul.wc_payment_methods { list-style: none; padding: 0; margin: 0 0 16px; }
 .woocommerce ul.wc_payment_methods li { padding: 14px 16px; background: var(--linen-2); margin-bottom: 6px; }
 .woocommerce .payment_box { margin-top: 8px; }
