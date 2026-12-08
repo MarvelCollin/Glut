@@ -527,7 +527,7 @@ final class Admin
         $created = false;
         if (!$user) {
             $userId = function_exists('wc_create_new_customer')
-                ? wc_create_new_customer($email, '', '', ['first_name' => $name, 'display_name' => $name ?: $email])
+                ? wc_create_new_customer($email, '', '', ['first_name' => strtok($name, ' ') ?: '', 'last_name' => trim((string) strstr($name, ' ')), 'display_name' => $name ?: $email])
                 : wp_insert_user(['user_login' => $email, 'user_email' => $email, 'user_pass' => wp_generate_password(), 'display_name' => $name ?: $email, 'role' => 'subscriber']);
             if (is_wp_error($userId)) {
                 $this->redirect('glut', 'bad_email', ['session' => $sessionId]);
