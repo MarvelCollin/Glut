@@ -37,6 +37,7 @@ final class Admin
     public function register(): void
     {
         add_action('admin_menu', [$this, 'menu']);
+        add_action('admin_menu', [$this, 'tidyMenu'], 999);
         add_action('admin_init', [$this, 'settings']);
         foreach (['glut_save_slot', 'glut_delete_slot', 'glut_generate', 'glut_attendance', 'glut_staff_cancel', 'glut_cancel_session', 'glut_adjust_credits', 'glut_staff_book', 'glut_update_session'] as $action) {
             add_action('admin_post_' . $action, [$this, str_replace('glut_', 'handle_', $action)]);
@@ -54,7 +55,7 @@ final class Admin
             $wp_meta_boxes['dashboard']['normal']['high'] = ['glut_today' => $high['glut_today']] + $high;
         }
         remove_action('welcome_panel', 'wp_welcome_panel');
-        foreach (['dashboard_quick_press' => 'side', 'dashboard_primary' => 'side', 'dashboard_activity' => 'normal', 'woocommerce_dashboard_recent_reviews' => 'normal'] as $box => $context) {
+        foreach (['dashboard_quick_press' => 'side', 'dashboard_primary' => 'side', 'dashboard_activity' => 'normal', 'dashboard_site_health' => 'normal', 'woocommerce_dashboard_recent_reviews' => 'normal'] as $box => $context) {
             remove_meta_box($box, 'dashboard', $context);
         }
     }
@@ -108,6 +109,19 @@ final class Admin
         add_submenu_page('glut', __('Members', 'glut-classes'), __('Members', 'glut-classes'), self::CAP, 'glut-members', [$this, 'membersPage']);
         add_submenu_page('glut', __('Rooms', 'glut-classes'), __('Rooms', 'glut-classes'), self::CAP, 'edit-tags.php?taxonomy=' . PostTypes::ROOM . '&post_type=' . PostTypes::CLASS_TYPE);
         add_submenu_page('glut', __('Booking settings', 'glut-classes'), __('Settings', 'glut-classes'), 'manage_options', 'glut-settings', [$this, 'settingsPage']);
+    }
+
+    public function tidyMenu(): void
+    {
+        global $submenu;
+        $first = ['glut', 'glut-timetable', 'glut-members'];
+        $items = $submenu['glut'] ?? [];
+        usort($items, function (array $a, array $b) use ($first) {
+            $rank = fn(array $item) => ($found = array_search($item[2], $first, true)) === false ? count($first) : $found;
+            return $rank($a) <=> $rank($b);
+        });
+        $submenu['glut'] = $items;
+        remove_menu_page('woocommerce-marketing');
     }
 
     public function settings(): void
