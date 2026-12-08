@@ -144,6 +144,7 @@ final class Admin
         echo '<form method="post" action="' . esc_url(admin_url('admin-post.php')) . '">';
         wp_nonce_field('glut_attendance_' . $sessionId);
         echo '<input type="hidden" name="action" value="glut_attendance"><input type="hidden" name="session" value="' . esc_attr((string) $sessionId) . '">';
+        $cancelForms = [];
         echo '<table class="widefat striped glut-roster"><thead><tr>';
         foreach ([__('Member', 'glut-classes'), __('Email', 'glut-classes'), __('Status', 'glut-classes'), __('Paid with', 'glut-classes'), __('Attendance', 'glut-classes'), ''] as $head) {
             echo '<th scope="col">' . esc_html($head) . '</th>';
@@ -172,8 +173,13 @@ final class Admin
             }
             echo '</td><td>';
             if ($booking->status === Policy::BOOKED || $booking->status === Policy::WAITLIST) {
-                $cancelUrl = wp_nonce_url(add_query_arg(['action' => 'glut_staff_cancel', 'booking' => (int) $booking->id, 'refund' => 1], admin_url('admin-post.php')), 'glut_staff_cancel_' . $booking->id);
-                printf('<a class="button-link-delete" href="%s">%s</a>', esc_url($cancelUrl), esc_html__('Cancel and return credit', 'glut-classes'));
+                $cancelForms[] = (int) $booking->id;
+                printf(
+                    '<button type="submit" class="button-link button-link-delete" form="glut-cancel-%d" onclick="return confirm(\'%s\');">%s</button>',
+                    (int) $booking->id,
+                    esc_js(__('Cancel this booking and return the credit?', 'glut-classes')),
+                    esc_html__('Cancel and return credit', 'glut-classes')
+                );
             }
             echo '</td></tr>';
         }
@@ -182,6 +188,11 @@ final class Admin
             submit_button(__('Save attendance', 'glut-classes'));
         }
         echo '</form>';
+        foreach ($cancelForms as $bookingId) {
+            printf('<form id="glut-cancel-%1$d" method="post" action="%2$s" hidden><input type="hidden" name="action" value="glut_staff_cancel"><input type="hidden" name="booking" value="%1$d"><input type="hidden" name="refund" value="1">', $bookingId, esc_url(admin_url('admin-post.php')));
+            wp_nonce_field('glut_staff_cancel_' . $bookingId);
+            echo '</form>';
+        }
         if ($row->status === 'scheduled') {
             echo '<form method="post" action="' . esc_url(admin_url('admin-post.php')) . '" class="glut-danger">';
             wp_nonce_field('glut_cancel_session_' . $sessionId);
@@ -381,11 +392,11 @@ final class Admin
     public function handle_staff_cancel(): void
     {
         $this->guard();
-        $bookingId = isset($_GET['booking']) ? absint($_GET['booking']) : 0;
+        $bookingId = isset($_POST['booking']) ? absint($_POST['booking']) : 0;
         check_admin_referer('glut_staff_cancel_' . $bookingId);
         $booking = $this->bookings->find($bookingId);
         try {
-            $this->service->cancel($bookingId, get_current_user_id(), true, !empty($_GET['refund']));
+            $this->service->cancel($bookingId, get_current_user_id(), true, !empty($_POST['refund']));
             $code = 'cancelled';
         } catch (BookingError) {
             $code = 'invalid';
