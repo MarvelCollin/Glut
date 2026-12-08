@@ -3,8 +3,8 @@ defined('ABSPATH') || exit;
 get_header();
 
 $classes = get_posts(['post_type' => 'glut_class', 'numberposts' => 6, 'orderby' => 'menu_order', 'order' => 'ASC']);
-$class_pictures = ['heater-stones', 'ice-lake', 'winter-steps', 'smoke-stove', 'bucket-vihta'];
-$fly = ['smoke-stove', 'heater-stones', 'ladle-bucket', 'bucket-vihta', 'ice-lake', 'winter-steps', 'birch-whisks', 'barrel-sauna'];
+$class_pictures = ['steam-leil', 'ice-lake', 'winter-steps', 'smoke-stove', 'bucket-vihta'];
+$fly = ['smoke-stove', 'steam-leil', 'ladle-bucket', 'bucket-vihta', 'ice-lake', 'winter-steps', 'birch-whisks', 'barrel-sauna'];
 ?>
 <section class="hero" data-ink="dark" data-hero>
     <figure class="hero__media" data-hero-media>
@@ -23,7 +23,7 @@ $fly = ['smoke-stove', 'heater-stones', 'ladle-bucket', 'bucket-vihta', 'ice-lak
 <section class="statement" data-ink="dark" aria-labelledby="statement-title">
     <div class="wrap statement__grid">
         <figure class="statement__media" data-parallax>
-            <?php echo glut_image('heater-stones', 'glut-tall', ['sizes' => '(min-width: 900px) 30vw, 90vw']); ?>
+            <?php echo glut_image('ladle-bucket', 'glut-tall', ['sizes' => '(min-width: 900px) 30vw, 90vw']); ?>
         </figure>
         <div class="statement__text">
             <h2 class="statement__title" id="statement-title" data-words><?php esc_html_e('Heat. Plunge. Rest. Again.', 'glut'); ?></h2>
@@ -49,16 +49,16 @@ $fly = ['smoke-stove', 'heater-stones', 'ladle-bucket', 'bucket-vihta', 'ice-lak
         </div>
         <ol class="round__phases">
             <li class="round__phase" data-phase>
-                <p class="round__figure">90°</p>
-                <p class="round__label"><?php esc_html_e('Twelve minutes on the top bench while the stove takes the water.', 'glut'); ?></p>
+                <p class="round__figure">12 <span><?php esc_html_e('min', 'glut'); ?></span></p>
+                <p class="round__label"><?php esc_html_e('On the top bench at ninety degrees while the stove takes the water.', 'glut'); ?></p>
             </li>
             <li class="round__phase" data-phase>
-                <p class="round__figure">4°</p>
-                <p class="round__label"><?php esc_html_e('Down the ladder into the plunge. One slow minute, shoulders under.', 'glut'); ?></p>
+                <p class="round__figure">1 <span><?php esc_html_e('min', 'glut'); ?></span></p>
+                <p class="round__label"><?php esc_html_e('Down the ladder into the four-degree plunge. Slow breaths, shoulders under.', 'glut'); ?></p>
             </li>
             <li class="round__phase" data-phase>
-                <p class="round__figure">21°</p>
-                <p class="round__label"><?php esc_html_e('Twenty minutes on the jetty, wrapped up, watching the ferries.', 'glut'); ?></p>
+                <p class="round__figure">20 <span><?php esc_html_e('min', 'glut'); ?></span></p>
+                <p class="round__label"><?php esc_html_e('On the jetty, wrapped up, watching the ferries go by.', 'glut'); ?></p>
             </li>
         </ol>
     </div>
@@ -121,7 +121,7 @@ $fly = ['smoke-stove', 'heater-stones', 'ladle-bucket', 'bucket-vihta', 'ice-lak
                 <li class="class-item class-item--<?php echo esc_attr($shape); ?>" data-reveal>
                     <a class="class-item__link" href="<?php echo esc_url(get_permalink($class)); ?>" data-cursor-label="<?php esc_attr_e('Read', 'glut'); ?>">
                         <figure class="class-item__media">
-                            <?php echo glut_image($class_pictures[$i] ?? 'heater-stones', $shape === 'square' ? 'glut-square' : 'glut-card', ['sizes' => '(min-width: 900px) 45vw, 92vw']); ?>
+                            <?php echo glut_image($class_pictures[$i] ?? 'steam-leil', $shape === 'square' ? 'glut-square' : 'glut-card', ['sizes' => '(min-width: 900px) 45vw, 92vw']); ?>
                         </figure>
                         <h3 class="class-item__name"><?php echo esc_html(get_the_title($class)); ?></h3>
                     </a>

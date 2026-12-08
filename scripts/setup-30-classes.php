@@ -42,7 +42,7 @@ $classes = [
         'title' => 'Aufguss ritual',
         'excerpt' => 'The host pours birch and pine infusions over the stones and fans the heat round the room in three waves.',
         'content' => "<p>Three waves of heat in the Ofenraum. Before each one the host pours an infusion over the stones, birch and pine in winter, mint and hay in summer, then moves the steam round the benches with a towel so everyone feels it.</p><p>Sit high for the full heat or low to take it gently. Between waves the door stays shut; after the last one we go straight to the plunge.</p><h3>Bring</h3><p>Two towels, one to sit on and one for after. Water bottle. Nothing metal.</p>",
-        'minutes' => 45, 'capacity' => 14, 'credits' => 1, 'room' => 'ofenraum', 'host' => 'Ines Hartwig', 'picture' => 'heater-stones', 'order' => 1,
+        'minutes' => 45, 'capacity' => 14, 'credits' => 1, 'room' => 'ofenraum', 'host' => 'Ines Hartwig', 'picture' => 'steam-leil', 'order' => 1,
     ],
     'elbe-plunge-course' => [
         'title' => 'Elbe plunge course',

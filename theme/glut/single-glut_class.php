@@ -11,7 +11,7 @@ while (have_posts()) :
     ?>
     <section class="page-head page-head--picture" data-ink="dark">
         <figure class="page-head__media" data-parallax>
-            <?php echo glut_image($picture ?: 'heater-stones', 'glut-wide', ['loading' => 'eager', 'fetchpriority' => 'high', 'sizes' => '100vw']); ?>
+            <?php echo glut_image($picture ?: 'steam-leil', 'glut-wide', ['loading' => 'eager', 'fetchpriority' => 'high', 'sizes' => '100vw']); ?>
         </figure>
         <div class="wrap page-head__inner">
             <h1 class="page-head__title" data-reveal><?php the_title(); ?></h1>
