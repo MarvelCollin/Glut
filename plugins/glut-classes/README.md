@@ -75,9 +75,10 @@ Namespace `Glut\Classes`, one class per file under `src/`, a small service conta
 sh scripts/test.sh
 ```
 
-PHPUnit 11 runs inside the WordPress container against the real database, 48 tests in four suites. Each test creates its own users, sessions and orders and removes them.
+PHPUnit 11 runs inside the WordPress container against the real database, 56 tests in five suites. Each test creates its own users, sessions and orders and removes them.
 
 - **Policy** (5): the cutoff, cancel windows, entitlement order, capacity, closing at the start.
 - **Booking rules** (31): credits taken and returned, refusal without credits, membership booking, an expired membership falling back to credits, waitlist without charge, leaving the waitlist, no double booking, cancel before and after the cutoff, cancelling twice, a late cancel still promoting, no promotion after the start, promotion charging credits or using a membership, skipping and emailing a waitlister without credits, someone else's booking answered as not found, rebooking, cancelling a session once only, one reminder per booking, order credits granted once and revoked, membership extension, paying for a session at checkout, impossible timetable dates.
 - **REST** (8, through `rest_do_request`): 401 for guests on book, cancel and `/me`, the same 404 for someone else's booking and a missing one, 400 for impossible dates and out-of-range `days`, `class` and ids, `Cache-Control` and `Vary` on the public timetable, `no-store` on member responses, `/me` limited to the caller.
-- **Commerce** (4): a refunded or cancelled session order frees the place (promoting the waitlist) before taking the credits back, and a crafted add-to-cart link only carries an open, future session on the single-session product.
+- **Commerce** (5): a refunded or cancelled session order frees the place (promoting the waitlist) before taking the credits back, the member is told the refund released the place rather than returned a credit, and a crafted add-to-cart link only carries an open, future session on the single-session product.
+- **Front desk** (7): a walk-in who paid at the desk is booked without credit left over, the desk tops up only what is missing, without payment the walk-in still needs credits, a waitlist place is never charged, adding places moves the waitlist up in order, places cannot drop below the people booked, and changing the host keeps every booking.
