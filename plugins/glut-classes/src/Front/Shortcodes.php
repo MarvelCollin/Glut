@@ -78,6 +78,13 @@ final class Shortcodes
         $userId = get_current_user_id();
         $data = $this->timetable->days($from, $days, $userId, $classId);
         $account = $userId ? $this->timetable->account($userId) : null;
+        $initial = 0;
+        foreach ($data as $i => $day) {
+            if (array_filter($day['sessions'], static fn($s) => !$s['past'])) {
+                $initial = $i;
+                break;
+            }
+        }
         $prev = gmdate('Y-m-d', strtotime($from . ' -' . $days . ' days'));
         $next = gmdate('Y-m-d', strtotime($from . ' +' . $days . ' days'));
         ob_start();
@@ -105,14 +112,14 @@ final class Shortcodes
             </div>
             <div class="glut-tt__days" role="tablist" aria-label="<?php esc_attr_e('Days', 'glut-classes'); ?>">
                 <?php foreach ($data as $i => $day) : ?>
-                    <button type="button" role="tab" class="glut-tt__day-tab" id="glut-tab-<?php echo esc_attr($day['date']); ?>" aria-controls="glut-day-<?php echo esc_attr($day['date']); ?>" aria-selected="<?php echo $i === 0 ? 'true' : 'false'; ?>" tabindex="<?php echo $i === 0 ? '0' : '-1'; ?>">
+                    <button type="button" role="tab" class="glut-tt__day-tab" id="glut-tab-<?php echo esc_attr($day['date']); ?>" aria-controls="glut-day-<?php echo esc_attr($day['date']); ?>" aria-selected="<?php echo $i === $initial ? 'true' : 'false'; ?>" tabindex="<?php echo $i === $initial ? '0' : '-1'; ?>">
                         <span><?php echo esc_html($day['short']); ?></span>
                         <strong><?php echo esc_html($day['number']); ?></strong>
                     </button>
                 <?php endforeach; ?>
             </div>
             <?php foreach ($data as $i => $day) : ?>
-                <section class="glut-tt__day" id="glut-day-<?php echo esc_attr($day['date']); ?>" role="tabpanel" aria-labelledby="glut-tab-<?php echo esc_attr($day['date']); ?>" data-day="<?php echo esc_attr($day['date']); ?>">
+                <section class="glut-tt__day" id="glut-day-<?php echo esc_attr($day['date']); ?>" role="tabpanel" aria-labelledby="glut-tab-<?php echo esc_attr($day['date']); ?>" data-day="<?php echo esc_attr($day['date']); ?>"<?php echo $i === $initial ? ' data-initial' : ''; ?>>
                     <h<?php echo (int) $level; ?> class="glut-tt__date"><?php echo esc_html($day['label']); ?></h<?php echo (int) $level; ?>>
                     <?php if (!$day['sessions']) : ?>
                         <p class="glut-tt__empty"><?php esc_html_e('Nothing on the timetable this day.', 'glut-classes'); ?></p>

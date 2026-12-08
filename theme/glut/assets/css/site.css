@@ -169,14 +169,14 @@ html:not(.motion) .round .round__label { margin: 12px 0 0; padding: 0; }
 .glut-tt__account a, .glut-tt__weeks a { margin-left: 8px; }
 .glut-tt__weeks { display: flex; gap: 16px; }
 .glut-tt__days { display: grid; grid-template-columns: repeat(auto-fit, minmax(44px, 1fr)); gap: 6px; margin-bottom: 32px; }
-.glut-tt:not(.is-ready) .glut-tt__days { display: none; }
+html:not(.js) .glut-tt__days { display: none; }
+.js .glut-tt:not(.is-ready) .glut-tt__day:not([data-initial]) { display: none; }
 .glut-tt__day-tab { display: grid; justify-items: start; gap: 2px; padding: 12px 14px; min-height: 64px; border: 0; border-radius: 0; background: rgba(19, 16, 14, .07); color: inherit; font: inherit; cursor: pointer; text-align: left; transition: background-color .25s ease, color .25s ease; }
 .glut-tt__day-tab span { font-size: var(--step-small); }
 .glut-tt__day-tab strong { font: 400 2.25rem/1 var(--display); }
 .glut-tt__day-tab:hover { background: rgba(19, 16, 14, .14); }
 .glut-tt__day-tab[aria-selected="true"] { background: var(--soot); color: var(--cream); }
-.glut-tt__day + .glut-tt__day { margin-top: 48px; }
-.glut-tt.is-ready .glut-tt__day + .glut-tt__day { margin-top: 0; }
+html:not(.js) .glut-tt__day + .glut-tt__day { margin-top: 48px; }
 .glut-tt__date { font: 400 clamp(1.75rem, 1.3rem + 1.4vw, 2.75rem)/1 var(--display); text-transform: uppercase; margin-bottom: 16px; }
 .glut-tt__list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
 .glut-tt__row { display: grid; grid-template-columns: minmax(110px, 1.2fr) 4fr minmax(140px, 1.6fr) minmax(170px, 1.6fr); gap: 16px 24px; align-items: center; padding: 18px 20px; background: var(--linen-2); transition: background-color .3s ease; }

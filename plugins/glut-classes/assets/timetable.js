@@ -42,6 +42,9 @@
 
   const accountText = (data) => data.member ? fmt(t.member, data.member_until || '') : (data.credits === 1 ? t.credit : fmt(t.credits, data.credits));
 
+  const actionKey = (el) => [el.textContent.replace(/\s+/g, ' ').trim(), ...[...el.querySelectorAll('a')].map((a) => a.getAttribute('href'))].join('|');
+  const sameAction = (current, next) => actionKey(current) === actionKey(next);
+
   const refresh = async (root, acted) => {
     const data = await api(`/sessions?from=${root.dataset.from}&days=${root.dataset.days}&class=${root.dataset.class || 0}`);
     data.days.forEach((day) => day.sessions.forEach((s) => {
@@ -49,8 +52,11 @@
       if (!row) return;
       const spots = row.querySelector('[data-spots]');
       const before = spots.textContent.trim() + '|' + row.className;
-      spots.textContent = spotsText(s);
-      row.querySelector('[data-action]').innerHTML = actionHtml(s);
+      if (spots.textContent.trim() !== spotsText(s)) spots.textContent = spotsText(s);
+      const action = row.querySelector('[data-action]');
+      const next = document.createElement('div');
+      next.innerHTML = actionHtml(s);
+      if (!sameAction(action, next)) action.innerHTML = next.innerHTML;
       row.classList.toggle('is-full', s.left === 0);
       row.classList.toggle('is-booked', !!s.mine && s.mine.status === 'booked');
       row.classList.toggle('is-waitlist', !!s.mine && s.mine.status === 'waitlist');
@@ -126,8 +132,8 @@
         show(tabs[(i + step + tabs.length) % tabs.length], true);
       });
     });
-    const firstWithSessions = tabs.find((tab) => root.querySelector(`#${tab.getAttribute('aria-controls')} .glut-tt__row:not(.is-past)`)) || tabs[0];
-    show(firstWithSessions, false);
+    const initial = root.querySelector('[data-initial]');
+    show(tabs.find((tab) => initial && tab.getAttribute('aria-controls') === initial.id) || tabs[0], false);
     root.classList.add('is-ready');
   };
 

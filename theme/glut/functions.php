@@ -2,7 +2,7 @@
 
 defined('ABSPATH') || exit;
 
-define('GLUT_THEME_VERSION', '1.2.0');
+define('GLUT_THEME_VERSION', '1.2.1');
 
 add_action('after_setup_theme', function () {
     load_theme_textdomain('glut', get_template_directory() . '/languages');
@@ -34,6 +34,7 @@ add_action('wp_head', function () {
     $uri = get_template_directory_uri();
     printf('<link rel="preload" href="%s" as="font" type="font/woff2" crossorigin>' . "\n", esc_url($uri . '/assets/fonts/bebas-neue-latin-400-normal.woff2'));
     printf('<link rel="preload" href="%s" as="font" type="font/woff2" crossorigin>' . "\n", esc_url($uri . '/assets/fonts/eb-garamond-latin-400-normal.woff2'));
+    printf('<link rel="preload" href="%s" as="font" type="font/woff2" crossorigin>' . "\n", esc_url($uri . '/assets/fonts/eb-garamond-latin-500-normal.woff2'));
     echo "<script>(function(d){d.classList.add('js');if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;d.classList.add('motion');setTimeout(function(){if(!d.classList.contains('is-ready'))d.classList.remove('motion')},5000)})(document.documentElement)</script>\n";
 }, 1);
 
