@@ -2,7 +2,7 @@
 
 defined('ABSPATH') || exit;
 
-define('GLUT_THEME_VERSION', '1.4.6');
+define('GLUT_THEME_VERSION', '1.4.7');
 
 add_action('after_setup_theme', function () {
     load_theme_textdomain('glut', get_template_directory() . '/languages');
@@ -96,6 +96,13 @@ function glut_credits(): array
     $credits = get_option('glut_credits', []);
     return is_array($credits) ? $credits : [];
 }
+
+add_action('login_enqueue_scripts', function () {
+    wp_enqueue_style('glut-login', get_theme_file_uri('assets/css/login.css'), ['login'], GLUT_THEME_VERSION);
+});
+add_filter('login_headerurl', fn() => home_url('/'));
+add_filter('login_headertext', fn() => 'Glut');
+add_filter('login_display_language_dropdown', '__return_false');
 
 add_filter('woocommerce_enqueue_styles', function (array $styles) {
     unset($styles['woocommerce-smallscreen']);

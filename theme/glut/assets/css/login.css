@@ -1,0 +1,24 @@
+@font-face { font-family: "Bebas Neue"; src: url("../fonts/bebas-neue-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "EB Garamond"; src: url("../fonts/eb-garamond-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "EB Garamond"; src: url("../fonts/eb-garamond-latin-500-normal.woff2") format("woff2"); font-weight: 500 700; font-display: swap; }
+body.login { background: #13100e; color: #f4f3f0; font-family: "EB Garamond", Georgia, serif; font-size: 18px; }
+.login h1 a { background: none; width: auto; height: auto; margin: 0 0 8px; text-indent: 0; overflow: visible; font-family: "Bebas Neue", Impact, sans-serif; font-size: 96px; line-height: .9; letter-spacing: .01em; color: #f4f3f0; text-align: center; }
+.login h1 a:focus, .login h1 a:hover { color: #ff5b24; box-shadow: none; }
+.login h1::after { content: "Sauna & Kaltbad, staff and members"; display: block; margin: 0 0 24px; text-align: center; font-size: 17px; font-weight: 400; color: #d2cbc4; }
+.login form { background: #201b18; border: 0; border-top: 6px solid #ff5b24; border-radius: 0; box-shadow: none; padding: 28px 28px 32px; }
+.login label { color: #f4f3f0; font-size: 17px; }
+.login form .input, .login input[type="text"], .login input[type="password"] { background: #f4f3f0; color: #13100e; border: 0; border-radius: 0; font-size: 20px; padding: 6px 10px; min-height: 48px; }
+.login form .input:focus { box-shadow: 0 0 0 3px #ff5b24; outline: 0; }
+.login .button.wp-hide-pw { color: #13100e; height: 48px; }
+.login .button.wp-hide-pw:focus { box-shadow: 0 0 0 2px #ff5b24; }
+.login input[type="checkbox"] { accent-color: #ff5b24; border-radius: 0; }
+.wp-core-ui .button-primary { background: #ff5b24; border: 0; border-radius: 0; color: #13100e; font-family: "EB Garamond", Georgia, serif; font-size: 18px; font-weight: 500; min-height: 44px; padding: 0 22px; text-shadow: none; box-shadow: none; }
+.wp-core-ui .button-primary:hover, .wp-core-ui .button-primary:focus { background: #f4f3f0; color: #13100e; box-shadow: 0 0 0 3px #ff5b24; }
+.login #nav, .login #backtoblog { text-align: center; font-size: 17px; }
+.login #nav a, .login #backtoblog a, .login .privacy-policy-page-link a { color: #d2cbc4; }
+.login #nav a:hover, .login #backtoblog a:hover, .login .privacy-policy-page-link a:hover { color: #ff5b24; }
+.login .message, .login .notice, .login .success { background: #201b18; color: #f4f3f0; border-left: 5px solid #d6e2e4; box-shadow: none; }
+.login #login_error, .login .notice-error { background: #201b18; color: #f4f3f0; border-left: 5px solid #ff5b24; box-shadow: none; }
+.login #login_error a { color: #ff5b24; }
+.login .button-secondary.language-switcher, .language-switcher { display: none; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
