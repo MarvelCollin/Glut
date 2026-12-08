@@ -34,21 +34,19 @@ final class Controller
             'args' => [
                 'from' => [
                     'type' => 'string',
-                    'pattern' => '^\d{4}-\d{2}-\d{2}$',
                     'default' => wp_date('Y-m-d'),
-                    'sanitize_callback' => 'sanitize_text_field',
+                    'validate_callback' => [$this, 'validDate'],
                 ],
                 'class' => [
                     'type' => 'integer',
                     'default' => 0,
-                    'sanitize_callback' => 'absint',
+                    'minimum' => 0,
                 ],
                 'days' => [
                     'type' => 'integer',
                     'default' => 7,
                     'minimum' => 1,
                     'maximum' => 14,
-                    'sanitize_callback' => 'absint',
                 ],
             ],
         ]);
@@ -56,19 +54,27 @@ final class Controller
             'methods' => WP_REST_Server::CREATABLE,
             'callback' => [$this, 'book'],
             'permission_callback' => [$this, 'loggedIn'],
-            'args' => ['id' => ['type' => 'integer', 'required' => true, 'sanitize_callback' => 'absint']],
+            'args' => ['id' => ['type' => 'integer', 'required' => true, 'minimum' => 1]],
         ]);
         register_rest_route(self::NS, '/bookings/(?P<id>\d+)/cancel', [
             'methods' => WP_REST_Server::CREATABLE,
             'callback' => [$this, 'cancel'],
             'permission_callback' => [$this, 'loggedIn'],
-            'args' => ['id' => ['type' => 'integer', 'required' => true, 'sanitize_callback' => 'absint']],
+            'args' => ['id' => ['type' => 'integer', 'required' => true, 'minimum' => 1]],
         ]);
         register_rest_route(self::NS, '/me', [
             'methods' => WP_REST_Server::READABLE,
             'callback' => [$this, 'me'],
             'permission_callback' => [$this, 'loggedIn'],
         ]);
+    }
+
+    public function validDate($value): bool|WP_Error
+    {
+        if (is_string($value) && Timetable::isDate($value)) {
+            return true;
+        }
+        return new WP_Error('rest_invalid_param', __('Use a real calendar date as YYYY-MM-DD.', 'glut-classes'), ['status' => 400]);
     }
 
     public function loggedIn(): bool|WP_Error

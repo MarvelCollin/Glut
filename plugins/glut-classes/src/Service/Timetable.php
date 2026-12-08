@@ -25,10 +25,16 @@ final class Timetable
     ) {
     }
 
+    public static function isDate(string $value): bool
+    {
+        $date = DateTimeImmutable::createFromFormat('!Y-m-d', $value);
+        return $date !== false && $date->format('Y-m-d') === $value;
+    }
+
     public function days(string $from, int $days, int $userId = 0, int $classId = 0): array
     {
         $zone = wp_timezone();
-        $start = DateTimeImmutable::createFromFormat('!Y-m-d', $from, $zone) ?: new DateTimeImmutable('today', $zone);
+        $start = self::isDate($from) ? DateTimeImmutable::createFromFormat('!Y-m-d', $from, $zone) : new DateTimeImmutable('today', $zone);
         $days = max(1, min(14, $days));
         $end = $start->add(new DateInterval('P' . $days . 'D'));
         $utc = new DateTimeZone('UTC');

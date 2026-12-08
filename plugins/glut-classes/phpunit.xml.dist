@@ -16,5 +16,8 @@
         <testsuite name="booking">
             <file>tests/BookingRulesTest.php</file>
         </testsuite>
+        <testsuite name="rest">
+            <file>tests/RestApiTest.php</file>
+        </testsuite>
     </testsuites>
 </phpunit>
