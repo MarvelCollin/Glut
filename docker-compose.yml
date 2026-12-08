@@ -1,0 +1,79 @@
+name: glut
+
+x-wp-env: &wp-env
+  WORDPRESS_DB_HOST: db
+  WORDPRESS_DB_NAME: ${DB_NAME}
+  WORDPRESS_DB_USER: ${DB_USER}
+  WORDPRESS_DB_PASSWORD: ${DB_PASSWORD}
+  WORDPRESS_CONFIG_EXTRA: |
+    define('DISALLOW_FILE_EDIT', true);
+    define('WP_ENVIRONMENT_TYPE', 'local');
+    define('WP_POST_REVISIONS', 10);
+    define('WP_AUTO_UPDATE_CORE', 'minor');
+    define('WP_DEBUG', true);
+    define('WP_DEBUG_LOG', '/var/www/html/wp-content/debug.log');
+    define('WP_DEBUG_DISPLAY', false);
+
+x-wp-volumes: &wp-volumes
+  - wp:/var/www/html
+  - ./theme/glut:/var/www/html/wp-content/themes/glut
+  - ./plugins/glut-classes:/var/www/html/wp-content/plugins/glut-classes
+  - ./mu-plugins:/var/www/html/wp-content/mu-plugins
+  - ./docker/php.ini:/usr/local/etc/php/conf.d/glut.ini:ro
+
+services:
+  db:
+    image: mariadb:11
+    restart: unless-stopped
+    environment:
+      MARIADB_DATABASE: ${DB_NAME}
+      MARIADB_USER: ${DB_USER}
+      MARIADB_PASSWORD: ${DB_PASSWORD}
+      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
+    volumes:
+      - db:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  wordpress:
+    build: ./docker
+    image: glut-wordpress:php8.3-apache
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "8097:80"
+    environment: *wp-env
+    volumes: *wp-volumes
+
+  mailpit:
+    image: axllent/mailpit:latest
+    restart: unless-stopped
+    ports:
+      - "8098:8025"
+
+  wpcli:
+    image: wordpress:cli-php8.3
+    profiles: ["cli"]
+    user: "33:33"
+    depends_on:
+      - wordpress
+    environment:
+      <<: *wp-env
+      HOME: /tmp
+    volumes:
+      - wp:/var/www/html
+      - ./theme/glut:/var/www/html/wp-content/themes/glut
+      - ./plugins/glut-classes:/var/www/html/wp-content/plugins/glut-classes
+      - ./mu-plugins:/var/www/html/wp-content/mu-plugins
+      - ./docker/php.ini:/usr/local/etc/php/conf.d/glut.ini:ro
+      - ./scripts:/scripts
+      - ./media-src:/media-src
+
+volumes:
+  db:
+  wp:
