@@ -41,25 +41,25 @@ $classes = [
     'aufguss-ritual' => [
         'title' => 'Aufguss ritual',
         'excerpt' => 'The host pours birch and pine infusions over the stones and fans the heat round the room in three waves.',
-        'content' => "<p>Three waves of heat in the Ofenraum. Before each one the host pours an infusion over the stones, birch and pine in winter, mint and hay in summer, then moves the steam round the benches with a towel so everyone feels it.</p><p>Sit high for the full heat or low to take it gently. Between waves the door stays shut; after the last one we go straight to the plunge.</p><h3>Bring</h3><p>Two towels, one to sit on and one for after. Water bottle. Nothing metal.</p>",
+        'content' => "<p>Three waves of heat in the Ofenraum. Before each one the host pours an infusion over the stones, birch and pine in winter, mint and hay in summer, then moves the steam round the benches with a towel so everyone feels it.</p><p>Sit high for the full heat or low to take it gently. Between waves the door stays shut; after the last one we go straight to the plunge.</p><h2 class=\"minor\">Bring</h2><p>Two towels, one to sit on and one for after. Water bottle. Nothing metal.</p>",
         'minutes' => 45, 'capacity' => 14, 'credits' => 1, 'room' => 'ofenraum', 'host' => 'Ines Hartwig', 'picture' => 'steam-leil', 'order' => 1,
     ],
     'elbe-plunge-course' => [
         'title' => 'Elbe plunge course',
         'excerpt' => 'How to breathe into cold water, how long to stay and how to warm up again, with the coach beside you on the ladder.',
-        'content' => "<p>For first-timers and for anyone who has been doing it wrong. We start with ten minutes of breathing on the jetty, then three short plunges with the coach next to you, then the sauna to warm up properly.</p><p>From December to February the last plunge is from the jetty ladder into the river itself, if the water is calm and above two degrees.</p><h3>Bring</h3><p>Swimwear, a warm hat, wool socks for after. Tell us about heart or blood pressure conditions before you book.</p>",
+        'content' => "<p>For first-timers and for anyone who has been doing it wrong. We start with ten minutes of breathing on the jetty, then three short plunges with the coach next to you, then the sauna to warm up properly.</p><p>From December to February the last plunge is from the jetty ladder into the river itself, if the water is calm and above two degrees.</p><h2 class=\"minor\">Bring</h2><p>Swimwear, a warm hat, wool socks for after. Tell us about heart or blood pressure conditions before you book.</p>",
         'minutes' => 60, 'capacity' => 8, 'credits' => 2, 'room' => 'kaltbecken', 'host' => 'Joost de Vries', 'picture' => 'ice-lake', 'order' => 2,
     ],
     'breath-and-cold' => [
         'title' => 'Breath and cold',
         'excerpt' => 'Twenty minutes of breathwork in the Ruhehaus, then a guided plunge and a slow round of heat.',
-        'content' => "<p>A morning class. Twenty minutes of slow breathing on mats in the Ruhehaus, then one guided plunge and one round in the Ofenraum. You are out by half past eight with the day still ahead.</p><h3>Bring</h3><p>Swimwear, one towel, something warm. Breakfast after, not before.</p>",
+        'content' => "<p>A morning class. Twenty minutes of slow breathing on mats in the Ruhehaus, then one guided plunge and one round in the Ofenraum. You are out by half past eight with the day still ahead.</p><h2 class=\"minor\">Bring</h2><p>Swimwear, one towel, something warm. Breakfast after, not before.</p>",
         'minutes' => 50, 'capacity' => 10, 'credits' => 1, 'room' => 'ruhehaus', 'host' => 'Frieda Lamm', 'picture' => 'winter-steps', 'order' => 3,
     ],
     'silent-sauna-evening' => [
         'title' => 'Silent sauna evening',
         'excerpt' => 'No talking, low light, the stove ticking. Two hours to come and go between rounds at your own pace.',
-        'content' => "<p>Two hours with no talking anywhere in the house. Low light, no Aufguss, no music, only the stove and the river. Go between heat, plunge and rest as often as you like.</p><h3>Bring</h3><p>Two towels and nothing to read.</p>",
+        'content' => "<p>Two hours with no talking anywhere in the house. Low light, no Aufguss, no music, only the stove and the river. Go between heat, plunge and rest as often as you like.</p><h2 class=\"minor\">Bring</h2><p>Two towels and nothing to read.</p>",
         'minutes' => 120, 'capacity' => 14, 'credits' => 1, 'room' => 'ofenraum', 'host' => 'Ines Hartwig', 'picture' => 'smoke-stove', 'order' => 4,
     ],
     'birch-whisk-ritual' => [
