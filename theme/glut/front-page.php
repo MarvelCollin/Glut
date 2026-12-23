@@ -115,12 +115,13 @@ $fly = ['smoke-stove', 'steam-leil', 'ladle-bucket', 'bucket-vihta', 'ice-lake',
                 $places = (int) get_post_meta($class->ID, 'glut_capacity', true);
                 $cost = (int) get_post_meta($class->ID, 'glut_credits', true);
                 $host = get_post_meta($class->ID, 'glut_host_name', true);
+                $featured = $i % 2 === 0 && $i === count($classes) - 1;
                 $shape = in_array($i % 4, [0, 3], true) ? 'square' : 'wide';
                 ?>
                 <li class="class-item class-item--<?php echo esc_attr($shape); ?>" data-reveal>
                     <a class="class-item__link" href="<?php echo esc_url(get_permalink($class)); ?>" data-cursor-label="<?php esc_attr_e('Read', 'glut'); ?>">
                         <figure class="class-item__media">
-                            <?php echo glut_image($class_pictures[$i] ?? 'steam-leil', $shape === 'square' ? 'glut-square' : 'glut-card', ['sizes' => '(min-width: 900px) 45vw, 92vw']); ?>
+                            <?php echo glut_image($class_pictures[$i] ?? 'steam-leil', $shape === 'square' ? 'glut-square' : 'glut-card', ['sizes' => $featured ? '(min-width: 900px) 61vw, 92vw' : '(min-width: 900px) 45vw, 92vw']); ?>
                         </figure>
                         <h3 class="class-item__name"><?php echo esc_html(get_the_title($class)); ?></h3>
                     </a>

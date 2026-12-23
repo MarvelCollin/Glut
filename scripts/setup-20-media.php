@@ -37,6 +37,7 @@ foreach ($credits as $slug => $credit) {
         $map[$slug] = $id;
     }
     $id = (int) $map[$slug];
+    wp_update_image_subsizes($id);
     update_post_meta($id, '_wp_attachment_image_alt', $alts[$slug] ?? '');
     wp_update_post(['ID' => $id, 'post_excerpt' => $captions[$slug] ?? '', 'post_content' => sprintf('%s by %s, %s, %s', $credit['title'], $credit['creator'], $credit['licence'], $credit['source'])]);
     $list[$slug] = $credit + ['id' => $id];

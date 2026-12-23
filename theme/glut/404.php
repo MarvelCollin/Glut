@@ -10,7 +10,7 @@ $paths = [
 ?>
 <section class="page-head page-head--picture page-head--lost" data-ink="dark">
     <figure class="page-head__media" data-parallax>
-        <?php echo glut_image('ice-lake', 'glut-wide', ['loading' => 'eager', 'fetchpriority' => 'high', 'sizes' => '100vw', 'alt' => '']); ?>
+        <?php echo glut_image('ice-lake', 'glut-wide', ['loading' => 'eager', 'fetchpriority' => 'high', 'sizes' => 'max(100vw, 148vh)', 'alt' => '']); ?>
     </figure>
     <div class="wrap page-head__inner">
         <div>

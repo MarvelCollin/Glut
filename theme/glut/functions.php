@@ -19,6 +19,10 @@ add_action('after_setup_theme', function () {
     add_image_size('glut-tall', 1000, 1250, true);
     add_image_size('glut-square', 1000, 1000, true);
     add_image_size('glut-card', 900, 600, true);
+    add_image_size('glut-wide-small', 1200, 733, true);
+    add_image_size('glut-wide-phone', 800, 489, true);
+    add_image_size('glut-tall-small', 640, 800, true);
+    add_image_size('glut-square-small', 750, 750, true);
 });
 
 add_action('wp_enqueue_scripts', function () {
